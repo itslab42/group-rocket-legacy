@@ -1,0 +1,182 @@
+import iziToast from "izitoast";
+import config from "@config";
+
+function startHGRender() {
+    window.$ = $
+    const CR = chrome.runtime,
+        CS = chrome.storage;
+
+    let userData = config.userDefaults,
+        innerHTML = '';
+
+    setInterval(main, 2000);
+    function main() {
+        if(!isValidPage()) return false;
+        validateUser();
+
+        let HGR_Container = '<div id="HGR_Container" class="dhix69tm wkznzc2l sjgh65i0">' +
+            '<div class="j83agx80 l9j0dhe7 k4urcfbm">' +
+            '<div class="rq0escxv l9j0dhe7 du4w35lb hybvsw6c ue3kfks5 pw54ja7n uo3d90p7 l82x9zwi k4urcfbm ni8dbmo4 stjgntxs sbcfpzgs" style="border-radius: max(0px, min(8px, ((100vw - 4px) - 100%) * 9999)) / 8px;">' +
+            '<div class="ihqw7lf3">' +
+            '<div class="rq0escxv l9j0dhe7 du4w35lb j83agx80 pfnyh3mw i1fnvgqd gs1a9yip owycx6da btwxx1t3 hv4rvrfc dati1w0a discj3wi b5q2rw42 lq239pai mysgfdmx hddg9phg">' +
+            '<div style="margin: auto; color: white">' +
+                '<div style="font-size: 1.25rem">Helloware Group Rocket</div>' +
+                '<div id="HG_wrapper" style="font-size: 1rem">'+innerHTML+'</div>'+
+            '</div></div></div></div></div></div>';
+
+        let groupRequestsContainer = $('div[role="main"] > div > div > div > div');
+        if(groupRequestsContainer.length > 0) {
+            if(groupRequestsContainer.find('#HGR_Container').length < 1) {
+                groupRequestsContainer.first().prepend(HGR_Container);
+            }
+        }
+
+        $('div[aria-label="Approve"]').each(function () {
+            if ($(this).prev(".HGR_approve").length < 1) {
+                $(this).before(
+                    `<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`
+                );
+                // $(this).hide();
+                $(this).remove();
+            }
+        });
+
+        let approveAll = $('div[aria-label="Approve All"]');
+        if (approveAll.length > 0) {
+            if (approveAll.prev(".HGR_approveAll").length < 1) {
+                approveAll.before(
+                    `<button style="display: flex;font-size: 15px;" class="HGR_approveAll oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve All</button>`
+                );
+            }
+            // approveAll.hide()
+            approveAll.remove()
+        }
+        enableScroll();
+        $('.modal').removeClass('is-active');
+    }
+    function init() {
+        $("body")
+            .off()
+            .on("click", "button.HGR_approve", function () {
+                approveUser($(this));
+            })
+            .on("click", "button.HGR_approveAll", function () {
+                approveAll($(this));
+            })
+    }
+
+    // Main Function
+    function approveUser(btn) {
+        btn.prop('disabled', true);
+        let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
+        let data = scrapData(wrapper);
+        saveDataToChromeStorage(data);
+    }
+    function approveAll(btn) {
+        btn.prop('disabled', true);
+        const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+            requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
+
+        let data = []
+        requestWrapper.children().each(function(e) {
+            let contact = scrapData($(this))
+            data.push(contact);
+        })
+        saveDataToChromeStorage(data);
+    }
+    function saveDataToChromeStorage(data) {
+        CS.sync.get(["HellowareProfileData"], contacts => {
+            let pendingContacts = []
+            if(!!contacts.HellowareProfileData) {
+                pendingContacts = [...new Set(contacts.HellowareProfileData.concat(data))];
+            } else pendingContacts.push(data)
+            CS.sync.set({"HellowareProfileData": pendingContacts})
+        })
+    }
+    function scrapData(wrapper) {
+        const nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
+            applicantName = nameWrapper.text(),
+            applicantUsername = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
+            applicantAnswers = [];
+
+        wrapper.find("ul li").each(function () {
+            applicantAnswers.push({
+                question: $(this).find("span").first().text(),
+                answer: $(this).find("div.aahdfvyu span").text(),
+            });
+        });
+
+        return {applicantName, applicantAnswers, applicantUsername}
+    }
+
+    // Helpers
+    function isValidPage() {
+        const match = window.location.href.match(
+            /\/groups\/([\w.]*)\/member-requests/
+        );
+        return match !== null;
+    }
+    function notify (type, options) {
+        if(!["info", "success", "warning", "error", "show"].includes(type)) return;
+        iziToast[type]({
+            title: options.title,
+            message: options.message,
+            closeOnEscape: true,
+            closeOnClick: true,
+            position: "topRight",
+            displayMode: 2
+        });
+    }
+    function setUser(user) {
+        if(user.isLoggedIn) {
+            innerHTML = '<div style="margin: auto"><div>Group: </div></div>'
+            init();
+        } else innerHTML = '<div style="color: red; margin: auto">You need to login to use the tool</div>'
+        $('#HG_wrapper').html(innerHTML)
+    }
+    function validateUser() {
+        CS.sync.get(["HelloWareProfile"], (data) => {
+            if(!!data) {
+                userData = data.HelloWareProfile
+                setUser(userData)
+            }
+        })
+    }
+}
+
+$(document).ready(function () {
+    startHGRender();
+})
+const keys = {37: 1, 38: 1, 39: 1, 40: 1};
+function preventDefault(e) {
+    e.preventDefault();
+}
+function preventDefaultForScrollKeys(e) {
+    if (keys[e.keyCode]) {
+        preventDefault(e);
+        return false;
+    }
+}
+let supportsPassive = false;
+try {
+    window.addEventListener("test", null, Object.defineProperty({}, 'passive', {
+        get: function () { supportsPassive = true; }
+    }));
+} catch(e) {}
+
+var wheelOpt = supportsPassive ? { passive: false } : false;
+var wheelEvent = 'onwheel' in document.createElement('div') ? 'wheel' : 'mousewheel';
+function disableScroll() {
+    window.addEventListener('DOMMouseScroll', preventDefault, false); // older FF
+    window.addEventListener(wheelEvent, preventDefault, wheelOpt); // modern desktop
+    window.addEventListener('touchmove', preventDefault, wheelOpt); // mobile
+    window.addEventListener('keydown', preventDefaultForScrollKeys, false);
+}
+function enableScroll() {
+    window.removeEventListener('DOMMouseScroll', preventDefault, false);
+    window.removeEventListener(wheelEvent, preventDefault, wheelOpt);
+    window.removeEventListener('touchmove', preventDefault, wheelOpt);
+    window.removeEventListener('keydown', preventDefaultForScrollKeys, false);
+}
+disableScroll();
+$('body').prepend('<div class="modal is-active"><div class="modal-background"></div></div>')

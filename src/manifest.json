@@ -1,0 +1,54 @@
+{
+  "manifest_version": 2,
+  "name": "HelloWare Group Rocket \uD83D\uDE80",
+  "short_name": "Helloware Rocket",
+  "version": "0.3.1",
+  "description": "HelloWare Group Rocket allows you to get new Facebook group member information",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "HelloWare Group Rocket",
+    "default_popup": "popup.html"
+  },
+  "author": "Arpit Patidar",
+  "background": {
+    "persistent": true,
+    "scripts": ["js/background.js"]
+  },
+  "commands": {
+    "_execute_browser_action": {
+      "suggested_key": {
+        "windows": "Ctrl+Shift+H",
+        "mac": "Command+Shift+H",
+        "chromeos": "Ctrl+Shift+H",
+        "linux": "Ctrl+Shift+H"
+      }
+    }
+  },
+  "content_scripts": [{
+    "matches": ["https://*.facebook.com/groups/*", "*://*.facebook.com/*/*/member-requests/", "*://*.facebook.com/*/*/requests/"],
+    "css": ["css/modal.css", "css/iziToast.min.css"],
+    "js": ["js/jquery.min.js", "js/content.js"]
+  }],
+  "content_security_policy": "script-src 'self' https://www.gstatic.com/ https://*.firebaseio.com https://www.googleapis.com; object-src 'self'",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhH30JaTNfj1CNUPvNSyz5YTgO8/OJZSpz7AVwFYk0Fzt6LtHHYIsMbnIMOErt2/o6FEmkSHxAyaJB2DKK4UmS8U6gmozGAFXZ7ixd08FCSyPELnI7pA4oxbeJhcv0JlwA+s5fGEtwQlcYNXv0+koa/yYxsnPM4Fl25i0ceT0aBvhVBdjdY8TvfPeVpjtzCH266k4gx7OfAzeH0ahK0HRBCimwVVJhdbzpV8m8U/UCSc/rG6vothat6ZMtEakzC+orw/div8hC77zhDplegsocMbz/7SKH4ZjW4h0VTBX36tNd8BS3lv7dfJ0fy9zJWpaop/Ez2AWjKdPqidi76JkeQIDAQAB",
+  "oauth2": {
+    "client_id": "343629139256-s67et2haobibs78vrkjbl9mffqs70deu.apps.googleusercontent.com",
+    "scopes": [
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile"
+    ]
+  },
+  "options_page": "options.html",
+  "permissions": ["identity", "storage"],
+  "update_url": "https://clients2.google.com/service/update2/crx",
+  "web_accessible_resources": ["icons/*png"]
+}

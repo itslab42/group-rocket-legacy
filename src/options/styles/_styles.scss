@@ -1,0 +1,81 @@
+.container {
+    max-width: 60rem!important;
+    user-select: none;
+}
+.columns.hg-column {
+    margin-top: 1rem;
+}
+.menu {
+    position: sticky;
+    max-height: 100vh;
+    overflow-y: auto;
+    top: 0;
+    padding: 30px 0 30px 30px;
+}
+.content {
+    background-color: #FFFFFF;
+}
+.menu-list a {
+    padding: 1em .75em;
+}
+.menu-list li.is-active a {
+    background-color: white;
+    border-left: 5px solid #3273dc;
+    color: #000000;
+}
+.icon.HGicon {
+    cursor: pointer;
+}
+.icon.HGicon svg {
+    stroke: #3273dc;
+}
+/* Typography */
+.title.hg-title {
+    font-size: 1.25rem;
+}
+.subtitle.hg-subtitle {
+    font-size: 0.8rem;
+}
+
+/* Logo */
+.logo-wrapper {
+    margin: auto;
+}
+
+/* Icon */
+.icon {
+    height: 2.25rem!important;
+    width: 2rem!important;
+}
+
+/* A little reset */
+select, .input {
+    &:focus, &:active {
+        box-shadow: none !important;
+    }
+}
+
+.button {
+    &.is-focused:not(:active), &:focus:not(:active) {
+        box-shadow: none;
+    }
+}
+
+input {
+    &::-webkit-outer-spin-button, &::-webkit-inner-spin-button {
+        display: none;
+    }
+}
+
+::-webkit-scrollbar {
+    display: none;
+}
+
+html {
+    background-color: rgba(240, 240, 240, 1);
+}
+
+/* Body */
+.section {
+    padding: 2rem 1.5rem;
+}

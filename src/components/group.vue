@@ -1,0 +1,163 @@
+<template>
+    <div :class="$style['px-4']">
+        <div :class="$style['py-4']">
+            <div :class="$style['has-text-centered']">
+                <div :class="$style['subtitle']">{{ group.name }}</div>
+            </div>
+        </div>
+        <div :class="$style['py-2']">
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            Group Tag <span :class="$style['has-text-danger-dark']">*</span>
+                            <div :class="$style['control']">
+                                <input :class="$style['input']" type="text" v-model="group.settings.groupTag">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            Group rules acceptance required? <span :class="$style['has-text-danger-dark']">*</span>
+                            <div :class="$style['control']">
+                                <div :class="$style['select']">
+                                    <select v-model="group.settings.groupRules">
+                                        <option value="">Select a Option</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div :class="$style['py-2']">
+            <div :class="$style['card']">
+                <header :class="$style['card-header']">
+                    <div :class="[$style['card-header-title'], $style['HG-card-title']]">Your Questions</div>
+                    <div :class="[$style['card-header-icon']]">
+                        <span :class="[$style['button'], $style['modal-button'], $style['is-link'], $style['is-small']]" @click="addFBQuestion">Add question</span>
+                    </div>
+                </header>
+                <div :class="$style['card-content']">
+                    <table :class="$style['table']">
+                        <tbody>
+                        <tr v-for="(question, index) in totalQuestions">
+                            <td>Question {{ question }}</td>
+                            <td :class="$style['has-text-right']">
+                                <div :class="$style['control']" style="display: inline-flex">
+                                    <div :class="$style['select']">
+                                        <label>
+                                            <select v-model="group.settings.questions[index]">
+                                                <option value="">select a field</option>
+                                                <option v-for="field in totalFields" :value="field.name">{{ field.name }}</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+                                <span :class="[$style['icon'], $style['HGicon']]" style="vertical-align: top" @click="deleteFBQuestion">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash-2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div :class="$style['py-2']">
+            <div :class="$style['columns']">
+                <div :class="[$style['column'], $style['has-text-right']]">
+                    <button type="submit" :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="validateForm">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    props: {
+        group: {
+            type: Object,
+            required: true
+        },
+        fields: {
+            type: Array,
+            required: true
+        },
+        database: {
+            type: Object,
+            required: true
+        }
+    },
+    data: function () {
+        return {
+            isLoading: false,
+            totalQuestions: 3,
+            defaultFields: [
+                {name: "email"},
+                {name: "phone"},
+                {name: "firstName"},
+                {name: "lastName"},
+                {name: "dateOfBirth"},
+                {name: "address1"},
+                {name: "city"},
+                {name: "state"},
+                {name: "country"},
+                {name: "postalCode"},
+                {name: "companyName"},
+                {name: "website"},
+                {name: "source"}
+            ]
+        }
+    },
+    computed: {
+        totalFields: function () {
+            return [...new Set(this.defaultFields.concat(this.fields))]
+        }
+    },
+    watch: {
+        'group.settings.questions': {
+            handler(val) {
+                console.log(val)
+            },
+            deep: true
+        }
+    },
+    methods: {
+        addFBQuestion: function () {
+            if (this.totalQuestions < 3) {
+                this.totalQuestions++
+            } else {
+                this.$root.$emit('notify', 'error', {
+                    title: 'Error',
+                    message: 'Facebook allow a maximum of three questions'
+                })
+            }
+        },
+        deleteFBQuestion: function () {
+            if (this.totalQuestions > 0) {
+                this.totalQuestions--
+            }
+        },
+        validateForm: function () {
+            this.isLoading = true
+            this.database.child('groups').child(this.group.id).set(this.group).then(() => this.isLoading = false)
+        }
+    },
+    // mounted() {
+    //     console.log(this.fields)
+    //     console.log(this.group)
+    // }
+}
+</script>
+
+<style lang="scss" module>
+@import "~bulma";
+@import "~bulma-fluent";
+</style>
