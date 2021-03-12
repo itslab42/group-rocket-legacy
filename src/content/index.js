@@ -85,12 +85,14 @@ function startHGRender() {
         saveDataToChromeStorage(data);
     }
     function saveDataToChromeStorage(data) {
-        CS.sync.get(["HellowareProfileData"], contacts => {
+        CS.local.get(["HellowareProfileData"], contacts => {
             let pendingContacts = []
             if(!!contacts.HellowareProfileData) {
                 pendingContacts = [...new Set(contacts.HellowareProfileData.concat(data))];
             } else pendingContacts.push(data)
-            CS.sync.set({"HellowareProfileData": pendingContacts})
+            CS.local.set({"HellowareProfileData": pendingContacts}, () => {
+                alert("Data saved");
+            })
         })
     }
     function scrapData(wrapper) {

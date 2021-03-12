@@ -1,10 +1,12 @@
 import firebase from '@services/firebase';
 import config from '@config';
+import Firebase from "@services/firebase";
 
 const CR = chrome.runtime,
     CS = chrome.storage,
     CT = chrome.tabs;
 
+let database;
 let isXHRInProgress = false;
 
 window.onload = function() {
@@ -14,6 +16,7 @@ window.onload = function() {
         if(!!user) {
             Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
             userData.isLoggedIn = !!user
+            database = firebase.database().ref('users').child(user.uid)
         } else userData = config.userDefaults;
 
         // updating the storage
@@ -28,7 +31,6 @@ function checkPendingContacts() {
     if(isXHRInProgress) return;
     CS.sync.get(["HellowareProfileData"], data => {
         if(!!data.HellowareProfileData) {
-
             console.log(data.HellowareProfileData);
         }
     })

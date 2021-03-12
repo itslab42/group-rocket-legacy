@@ -109,20 +109,26 @@ export default {
                         this.user.groups = data.groups ? Object.values(data.groups) : null
                     }
                 }).then(() => {
-                    this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
-                        Authorization: `Bearer ${this.user.apiKey}`
-                    }).then(response => {
-                        if(response && !this.isEmpty(response)) {
-                            this.user.fields = response.customFields
-                        } else this.user.fields = []
-                        if(config.isDebugMode) console.log(this.user.fields)
-                    }).then(() => {
-                        // Updating the AuthState
+                    if(this.user.apiKey !== null) {
+                        this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                            Authorization: `Bearer ${this.user.apiKey}`
+                        }).then(response => {
+                            if(response && !this.isEmpty(response)) {
+                                this.user.fields = response.customFields
+                            } else this.user.fields = []
+                            if(config.isDebugMode) console.log(this.user.fields)
+                        }).then(() => {
+                            // Updating the AuthState
+                            this.user.currentAction = "You are Logged In"
+                            this.user.isLoggedIn = !!user
+                            this.user.isLoading = !user
+                            console.log(this.user)
+                        })
+                    } else {
                         this.user.currentAction = "You are Logged In"
                         this.user.isLoggedIn = !!user
                         this.user.isLoading = !user
-                        console.log(this.user)
-                    })
+                    }
                 }).catch((error) => {
                     this.notify("error", {
                         title: "Error",
