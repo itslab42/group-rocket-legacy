@@ -40,10 +40,10 @@ function checkPendingContacts() {
 CR.onInstalled.addListener((details) => {
     if(!config.isDebugMode) {
         if(details.reason === "install"){
-            window.open(config.baseURI + config.installRoute, "_blank")
+            window.open(config.baseURI + config.routes.install, "_blank")
         }else if(details.reason === "update"){
-            window.open(config.baseURI + config.updateRoute, "_blank")
+            window.open(config.baseURI + config.routes.update, "_blank")
         }
     }
 });
-CR.setUninstallURL(config.baseURI + config.uninstallRoute)
+CR.setUninstallURL(config.baseURI + config.routes.uninstall)

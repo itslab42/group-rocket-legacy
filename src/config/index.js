@@ -9,9 +9,12 @@ const config = {
         storageBucket: "helloware-group-rocket.appspot.com",
     },
     isDebugMode: true,
-    installRoute: "GRPInstaller",
-    updateRoute: "GRPUpdater",
-    uninstallRoute: "goodbye",
+    routes: {
+        install: "GRPInstaller",
+        terms: "terms",
+        update: "GRPUpdater",
+        uninstall: "goodbye"
+    },
     userDefaults: {
         uid: null,
         displayName: null,

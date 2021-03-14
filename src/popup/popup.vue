@@ -21,7 +21,7 @@
 <script>
 import firebase from '@services/firebase';
 import config from '@config';
-import Auth from '../components/auth.vue';
+import Auth from '../components/auth';
 
 export default {
     data: function() {
