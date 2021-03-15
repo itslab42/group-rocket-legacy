@@ -14,14 +14,14 @@
                 <div :class="$style.column"><button :class="[$style.button, $style['is-danger']]" @click="Logout">Logout</button></div>
             </div>
         </div>
-        <auth :user.sync="user" v-else></auth>
+        <auth v-else></auth>
     </section>
 </template>
 
 <script>
 import firebase from '@services/firebase';
 import config from '@config';
-import Auth from '../components/auth';
+import auth from '../components/auth';
 
 export default {
     data: function() {
@@ -29,7 +29,7 @@ export default {
             user: config.userDefaults
         }
     },
-    components: {Auth},
+    components: {auth},
     methods: {
         redirectToSettings() {
             if (chrome.runtime.openOptionsPage) {

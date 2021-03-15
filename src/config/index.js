@@ -11,6 +11,7 @@ const config = {
     isDebugMode: true,
     routes: {
         install: "GRPInstaller",
+        privacyPolicy: "privacy",
         terms: "terms",
         update: "GRPUpdater",
         uninstall: "goodbye"

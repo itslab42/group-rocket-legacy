@@ -7,8 +7,11 @@ module.exports = {
     },
     CONNECTION_FAILED   : "Connection failed. Please check your internet",
     DATA_FETCH_ERROR    : "Unable to fetch data. Try refreshing the page",
-    INVALID_OAUTH_TOKEN : "Invalid OAuth Token. Please try again!",
+    EMAIL_ALREADY_IN_USE: "This Email address has already been registered. Please try login",
     INVALID_API_KEY     : "Your HelloWare Api key is invalid",
+    INVALID_EMAIL       : "Invalid Email Format!",
+    INVALID_OAUTH_TOKEN : "Invalid OAuth Token. Please try again!",
+    INVALID_PASSWORD    : "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
     NO_API_KEY_FOUND    : "No Api Key found. Please update your Api Key!",
     UNKNOWN_ERROR       : "Something Went Wrong. Please try again!",
 }

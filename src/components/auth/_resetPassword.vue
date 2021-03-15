@@ -12,7 +12,7 @@
         <div :class="$style['field']">
             <div :class="$style['control']">
                 <button :class="[$style['button'], $style['is-link'], $style['is-small']]">Reset Password</button>
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined']]" @click="updateRoute('LogIn')">Go Back</button>
+                <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Go Back</button>
             </div>
         </div>
     </div>

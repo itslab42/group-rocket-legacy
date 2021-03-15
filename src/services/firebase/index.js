@@ -7,8 +7,13 @@ firebase.initializeApp(config.firebaseConfig)
 firebase.auth();
 
 const signIn = function(email, password) {
+
+}
+const createUser = function(userCredentials) {
     return new Promise((resolve, reject) => {
-        // firebase.auth().createUserWithEmailAndPassword(email, password)
+        firebase.auth().createUserWithEmailAndPassword(userCredentials.email, userCredentials.password)
+            .then(response => resolve(response.user))
+            .catch(error => reject(error));
     })
 }
 const signOut = function() {
@@ -20,6 +25,7 @@ const signOut = function() {
 export default {
     auth: firebase.auth,
     database: firebase.database,
+    createUser: createUser,
     signIn: signIn,
     signOut: signOut,
 }
