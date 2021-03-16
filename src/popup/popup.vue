@@ -9,7 +9,7 @@
             <div v-if="user.emailVerified">
                 <div :class="[$style.title, $style['hg-title']]">HelloWare Group Rocket</div>
                 <div :class="[$style.subtitle, $style['hg-subtitle']]">Powering Business Relationship</div>
-                <div :class="$style['is-size-6']">Logged In as: {{ user.displayName }}</div>
+                <div :class="$style['is-size-6']">Logged In as: {{ user.email }}</div>
                 <div :class="[$style.columns, $style['is-mobile'], $style['mt-2']]">
                     <div :class="$style.column"><button :class="[$style['button'], $style['is-link']]" @click="redirectToSettings">Settings</button></div>
                     <div :class="$style.column"><button :class="[$style['button'], $style['is-danger']]" @click="Logout">Logout</button></div>
@@ -58,14 +58,6 @@ export default {
                 window.open(chrome.runtime.getURL('options.html'));
             }
         },
-        saveDataToChromeStorage(object, propToUpdate, newValue) {
-            CS.get([object], data => {
-                if(!!data && !!data[object]) {
-                    data[object][propToUpdate] = newValue
-                    CS.set({object: data.object})
-                }
-            })
-        },
         sendVerificationEmailToUser() {
             this.verificationEmailTimer = config.verificationEmailTimeInterval
             firebase.auth().currentUser.sendEmailVerification()
@@ -95,7 +87,8 @@ export default {
             if(!!user) {
                 Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])
                 this.user.isLoggedIn = !!user
-                if(user.emailVerified) localStorage.removeItem('verificationEmailTimer');
+                if(user.emailVerified && !!localStorage.getItem('verificationEmailTimer')) localStorage.removeItem('verificationEmailTimer');
+                console.log(this.user)
             } else this.user = {
                 uid: null,
                 displayName: null,

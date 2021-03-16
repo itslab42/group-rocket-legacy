@@ -10,12 +10,10 @@
                 </div>
             </div>
         </div>
-        <div :class="[$style['hero'], $style['is-large']]" v-else>
-            <div :class="$style['loader-container']">
-                <div :class="$style['loader-wrapper']">
-                    <div :class="{[$style['loader']]: user.isLoading}"></div>
-                    <div :class="$style['mt-4']">{{ user.currentAction }}</div>
-                </div>
+        <div :class="$style['loader-container']" v-else>
+            <div :class="$style['loader-wrapper']">
+                <div :class="{[$style['loader']]: user.isLoading}"></div>
+                <div :class="$style['mt-4']">{{ user.currentAction }}</div>
             </div>
         </div>
     </div>
