@@ -14,4 +14,5 @@ module.exports = {
     INVALID_PASSWORD    : "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
     NO_API_KEY_FOUND    : "No Api Key found. Please update your Api Key!",
     UNKNOWN_ERROR       : "Something Went Wrong. Please try again!",
+    USER_NOT_FOUND      : "User not found."
 }

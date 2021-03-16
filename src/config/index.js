@@ -21,10 +21,12 @@ const config = {
         displayName: null,
         email: null,
         photoURL: null,
+        emailVerified: false,
         isLoggedIn: false
     },
     errors: errors,
-    messages: messages
+    messages: messages,
+    verificationEmailTimeInterval: 10
 }
 
 export default config

@@ -59,6 +59,7 @@ export default {
                 this.isLoading = true
                 firebase.createUser(this.userCredentials)
                     .then(user => {
+                        if(!user.emailVerified) this.$root.$emit('startTimer')
                         user.sendEmailVerification()
                             .then(() => this.isLoading = false)
                     })

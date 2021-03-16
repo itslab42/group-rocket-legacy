@@ -3,8 +3,7 @@ import config from '@config';
 import Firebase from "@services/firebase";
 
 const CR = chrome.runtime,
-    CS = chrome.storage,
-    CT = chrome.tabs;
+    CS = chrome.storage
 
 let database;
 let isXHRInProgress = false;
@@ -20,7 +19,7 @@ window.onload = function() {
         } else userData = config.userDefaults;
 
         // updating the storage
-        CS.sync.set({HelloWareProfile: userData}, function (){
+        CS.sync.set({HelloWare: {user: userData}}, function (){
             if(config.isDebugMode) console.log("Storage Updated!");
         })
     });
