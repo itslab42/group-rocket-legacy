@@ -6,8 +6,12 @@ import config from '@config';
 firebase.initializeApp(config.firebaseConfig)
 firebase.auth();
 
-const signIn = function(email, password) {
-
+const signIn = function(userCredentials) {
+    return new Promise((resolve, reject) => {
+        firebase.auth().signInWithEmailAndPassword(userCredentials.email, userCredentials.password)
+            .then(response => resolve(response.user))
+            .catch(error => reject(error));
+    })
 }
 const createUser = function(userCredentials) {
     return new Promise((resolve, reject) => {

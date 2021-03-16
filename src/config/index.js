@@ -26,7 +26,7 @@ const config = {
     },
     errors: errors,
     messages: messages,
-    verificationEmailTimeInterval: 10
+    verificationEmailTimeInterval: 120
 }
 
 export default config
