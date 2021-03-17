@@ -93,21 +93,31 @@ export default {
     },
     methods: {
         action: function (modal) {
-            if((modal.action === "insert" || modal.action === "edit") && modal.target === "Group") {
-                const regex = /(?:https?:\/\/)?(?:www\.)?facebook\.com\/(?:.+\/)*([\w\-]+)/g;
-                const URL = regex.exec(modal.options.URL)
-                if(!!URL) {
-                    this.modal.options.URL = URL[0];
-                    this.$emit('action', modal)
-                } else {
+            if((modal.action === "insert" || modal.action === "edit")) {
+                let message = ""
+                switch(modal.target) {
+                    case "Group":
+                        const regex = /(?:https?:\/\/)?(?:www\.)?facebook\.com\/(?:.+\/)*([\w\-]+)/g;
+                        const URL = regex.exec(modal.options.URL)
+
+                        if(!!URL) this.modal.options.URL = URL[0];
+                        else message = "URL is Invalid";
+                        break;
+
+                    case "Field":
+                        if(this.isFieldNameInvalid(modal.options.name)) message = "Restricted Custom Field Name. Please type a different name."
+                        break;
+                }
+                if(message !== "") {
                     this.$root.$emit("notify", "error", {
                         title: "Error",
-                        message: "URL is Invalid"
+                        message: message
                     })
-                }
-            } else {
-                this.$emit('action', modal)
-            }
+                } else this.$emit('action', modal)
+            } else this.$emit('action', modal)
+        },
+        isFieldNameInvalid(name) {
+            return (["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender"].includes(name))
         },
         closeModal: function () {
             this.modal.isActive = false
