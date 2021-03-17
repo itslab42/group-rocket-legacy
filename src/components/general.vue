@@ -6,7 +6,7 @@
                     <div :class="$style['subtitle']">Settings</div>
                 </div>
             </div>
-            <div :class="$style['py-4']">
+            <div :class="$style['py-4']" v-if="!!user.fields">
                 <div :class="[]">
                     <div :class="$style['mb-5']">
                         <div :class="$style['card']">
@@ -228,7 +228,6 @@ export default {
                 if(error.response) {
                     let msg = "";
                     if(error.response.data.msg) {
-                        console.log(error.response.data.msg)
                         if(error.response.data.msg === config.errors.highLevel.INVALID_API_KEY) {
                             msg = config.errors.INVALID_API_KEY
                         } else {
@@ -275,16 +274,6 @@ export default {
                 message: config.errors.NO_API_KEY_FOUND
             })
         }
-
-        // Keeping the firebase messaging alive so that it updates in realtime.
-        // this.user.databaseRef.on('value', (snapshot) => {
-        //     if (snapshot.exists()) {
-        //         let data = snapshot.val();
-        //         this.user.groups = data.groups ? Object.values(data.groups) : null
-        //     }
-        // }, function (errorObject) {
-        //     console.log("The read failed: " + errorObject.code);
-        // })
     }
 }
 </script>

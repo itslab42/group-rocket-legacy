@@ -35,8 +35,9 @@
                     <div class="">
                         <div :class="$style['columns']">
                             <div :class="[$style['column'], $style['has-text-right']]">
+                                <button type="button" :class="[$style['button'], $style['is-success'], $style['is-small'], $style['has-background-success-dark']]" v-if="user.apiKey">Verified</button>
                                 <button type="submit" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['ml-2'], {[$style['is-loading']]: user.isLoading}]" v-if="isApiKeyEditable" :disabled="apiKey === user.apiKey">Save</button>
-                                <button type="button" :class="[$style['button'], $style['is-link'], $style['is-small']]" v-text="apiKeyEditButtonText" @click="toggleApiKeyEditButton"></button>
+                                <button type="button" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['ml-2']]" v-text="apiKeyEditButtonText" @click="toggleApiKeyEditButton"></button>
                             </div>
                         </div>
                     </div>
@@ -47,7 +48,9 @@
 </template>
 
 <script>
+import axios from 'axios';
 import config from '@config';
+
 export default {
     props: {
         user: {
@@ -66,7 +69,10 @@ export default {
         isApiKeyEditable: {
             handler(editable) {
                 if(editable) this.$refs.apiKey.focus()
-                else this.apiKey = this.user.apiKey
+                else {
+                    this.apiKey = this.user.apiKey
+                    this.$refs.apiKey.blur()
+                }
             }
         }
     },
@@ -81,22 +87,40 @@ export default {
             const APIRegex = /^([a-z0-9]{8})(-[a-z0-9]{4}){3}-([a-z0-9]{12})$/i;
 
             if(APIRegex.exec(this.apiKey) !== null) {
-                this.user.databaseRef.child('apiKey').set(this.apiKey)
-                    .then(() => {
-                        this.$root.$emit('notify', "success", {
-                            title: "Success",
-                            message: config.messages.API_KEY_UPDATED,
-                            onClosing: function () {window.location.reload()}
-                        });
-                    }).catch((error) => {
-                    this.$root.$emit('notify', "error", {
-                        title: "Error",
-                        message: config.errors.UNKNOWN_ERROR,
-                        onClosing: function() {window.location.reload()}
-                    });
-                    console.log(error)
+                axios({
+                    method: "get",
+                    url: "https://rest.gohighlevel.com/v1/contacts/?limit=1",
+                    headers: {'Authorization': `Bearer ${this.apiKey}`}
+                }).then(async (response) => {
+                    if(!response) return;
+                    await this.user.databaseRef.child('apiKey').set(this.apiKey)
+                        .then(() => {
+                            this.user.apiKey = this.apiKey
+                            this.$root.$emit('notify', "success", {
+                                title: "Success",
+                                message: config.messages.API_KEY_UPDATED,
+                                onClosing: function () {window.location.reload()}
+                            });
+                        })
+                }).catch(error => {
+                    if(config.isDebugMode) console.log(error)
+                    if(error.response) {
+                        let msg = "";
+                        if(error.response.data.msg) {
+                            if(error.response.data.msg === config.errors.highLevel.INVALID_API_KEY) msg = config.errors.INVALID_API_KEY
+                            else msg = config.errors.UNKNOWN_ERROR
+                        }
+                        this.$root.$emit("notify", "error", {
+                            title: "Error",
+                            message: msg
+                        })
+                    } else {
+                        this.$root.$emit("notify", "error", {
+                            title: "Error",
+                            message: config.errors.UNKNOWN_ERROR
+                        })
+                    }
                 }).finally(() => {
-                    this.user.apiKey = this.apiKey
                     this.user.isLoading = false
                     this.toggleApiKeyEditButton()
                 })
