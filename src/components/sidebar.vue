@@ -11,6 +11,10 @@
                 </div>
                 <li @click="setActive('General Settings')" :class="{[$style['is-active']]: user.activeTab === 'General Settings'}"><a>General Settings</a></li>
                 <li v-for="group in user.groups" @click="setActive(group.name)" :class="{[$style['is-active']]: user.activeTab === group.name }"><a>{{ group.name }}</a></li>
+                <div :class="$style['menu-label']">
+                    <span>Contacts</span>
+                </div>
+                <li @click="redirectToContacts"><a>Contacts</a></li>
             </ul>
         </div>
     </aside>
@@ -25,6 +29,9 @@ export default {
         }
     },
     methods: {
+        redirectToContacts() {
+            window.open(chrome.runtime.getURL('contacts.html'));
+        },
         setActive: function (tab) {
             this.user.activeTab = tab
         }

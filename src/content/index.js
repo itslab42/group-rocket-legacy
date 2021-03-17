@@ -2,15 +2,15 @@ import iziToast from "izitoast";
 import config from "@config";
 
 function startHGRender() {
-    window.$ = $
-    const CR = chrome.runtime,
-        CS = chrome.storage;
+    const CS = chrome.storage,
+        CR = chrome.runtime;
 
-    let userData = config.userDefaults,
-        innerHTML = '';
+    let innerHTML = '',
+        isApiKeyValid = false
 
+    main("init")
     setInterval(main, 2000);
-    function main() {
+    function main(mode = "") {
         if(!isValidPage()) return false;
         validateUser();
 
@@ -20,7 +20,7 @@ function startHGRender() {
             '<div class="ihqw7lf3">' +
             '<div class="rq0escxv l9j0dhe7 du4w35lb j83agx80 pfnyh3mw i1fnvgqd gs1a9yip owycx6da btwxx1t3 hv4rvrfc dati1w0a discj3wi b5q2rw42 lq239pai mysgfdmx hddg9phg">' +
             '<div style="margin: auto; color: white">' +
-                '<div style="font-size: 1.25rem">Helloware Group Rocket</div>' +
+                '<div style="font-size: 1.25rem; color: red; margin: auto">Helloware Group Rocket</div>' +
                 '<div id="HG_wrapper" style="font-size: 1rem">'+innerHTML+'</div>'+
             '</div></div></div></div></div></div>';
 
@@ -52,7 +52,7 @@ function startHGRender() {
             approveAll.remove()
         }
         enableScroll();
-        $('.modal').removeClass('is-active');
+        if(mode === "init") $('.modal').removeClass('is-active');
     }
     function init() {
         $("body")
@@ -67,31 +67,38 @@ function startHGRender() {
 
     // Main Function
     function approveUser(btn) {
-        btn.prop('disabled', true);
-        let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
-        let data = scrapData(wrapper);
-        saveDataToChromeStorage(data);
+        if(isApiKeyValid) {
+            btn.prop('disabled', true);
+            let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
+            let data = scrapData(wrapper);
+            saveDataToChromeStorage(data);
+        } else apiKeyError()
     }
     function approveAll(btn) {
-        btn.prop('disabled', true);
-        const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
-            requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
+        if(!!isApiKeyValid) {
+            btn.prop('disabled', true);
+            const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+                requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
 
-        let data = []
-        requestWrapper.children().each(function(e) {
-            let contact = scrapData($(this))
-            data.push(contact);
-        })
-        saveDataToChromeStorage(data);
+            let data = []
+            requestWrapper.children().each(function(e) {
+                let contact = scrapData($(this))
+                data.push(contact);
+            })
+            saveDataToChromeStorage(data);
+        } else apiKeyError()
     }
     function saveDataToChromeStorage(data) {
-        CS.local.get(["HellowareProfileData"], contacts => {
+        CS.local.get(["HelloWarePendingContacts"], contacts => {
             let pendingContacts = []
-            if(!!contacts.HellowareProfileData) {
-                pendingContacts = [...new Set(contacts.HellowareProfileData.concat(data))];
+            if(!!contacts.HelloWarePendingContacts) {
+                pendingContacts = [...new Set(contacts.HelloWarePendingContacts.concat(data))];
             } else pendingContacts.push(data)
-            CS.local.set({"HellowareProfileData": pendingContacts}, () => {
-                alert("Data saved");
+            CS.local.set({HelloWarePendingContacts: pendingContacts}, () => {
+                notify("success", {
+                    title: "Success",
+                    message: "Your data has been collected. It will be synced soon."
+                })
             })
         })
     }
@@ -112,6 +119,12 @@ function startHGRender() {
     }
 
     // Helpers
+    function apiKeyError() {
+        notify("error", {
+            title: "Error",
+            message: config.errors.INVALID_API_KEY
+        })
+    }
     function isValidPage() {
         const match = window.location.href.match(
             /\/groups\/([\w.]*)\/member-requests/
@@ -129,23 +142,21 @@ function startHGRender() {
             displayMode: 2
         });
     }
+    function setApiKeyValidity(isValid) {
+        isApiKeyValid = !!isValid
+    }
     function setUser(user) {
-        if(user.isLoggedIn) {
-            innerHTML = '<div style="margin: auto"><div>Group: </div></div>'
+        if(!!user) {
+            innerHTML = '<div style="margin: auto; color: red"><div>Logged In as: '+user.email+'</div></div>'
             init();
         } else innerHTML = '<div style="color: red; margin: auto">You need to login to use the tool</div>'
         $('#HG_wrapper').html(innerHTML)
+        setApiKeyValidity(!!user.isApiKeyValid)
     }
     function validateUser() {
-        CS.sync.get(["HelloWareProfile"], (data) => {
-            if(!!data) {
-                userData = data.HelloWareProfile
-                setUser(userData)
-            }
-        })
+        CR.sendMessage({action: "validateUser"}, response => setUser(response.user));
     }
 }
-
 $(document).ready(function () {
     startHGRender();
 })
@@ -181,4 +192,4 @@ function enableScroll() {
     window.removeEventListener('keydown', preventDefaultForScrollKeys, false);
 }
 disableScroll();
-$('body').prepend('<div class="modal is-active"><div class="modal-background"></div></div>')
+$('body').prepend('<div class="modal is-active" id="HGModal"><div class="modal-background"></div></div>')

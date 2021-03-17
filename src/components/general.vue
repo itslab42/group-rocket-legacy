@@ -126,8 +126,7 @@ export default {
             if(config.isDebugMode) console.log(this.modal)
         },
         createAcronym(string) {
-            const matches = string.match(/\b(\w)/g);
-            return `FB_${matches.join('')}`
+            return string.substring(0, 20);
         },
         modalAction(data) {
             if(!data.action && !data.options.id) return;
@@ -140,12 +139,17 @@ export default {
                         this.fetchHighLevelAPI('post', 'https://rest.gohighlevel.com/v1/custom-fields/', {
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${this.user.apiKey}`
-                        }, formData).then(() => {
-                            this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                        }, formData).then(async () => {
+                            await this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
                                 Authorization: `Bearer ${this.user.apiKey}`
                             }).then(response => {
                                 this.user.fields = (response && !this.isEmpty(response)) ? response.customFields : [];
-                            }).then(() => this.modal.isLoading = this.modal.isActive = false)
+                            }).catch(() => {
+                                this.$root.$emit("notify", "error", {
+                                    title: "Error",
+                                    message: config.errors.UNKNOWN_ERROR
+                                })
+                            }).finally(() => this.modal.isLoading = this.modal.isActive = false)
                         })
                     } else if (data.target === "Group") {
                         this.modal.isLoading = true
@@ -162,7 +166,12 @@ export default {
                                 }
                             })
                             .then(() => this.updateGroups())
-                            .finally(() => this.modal.isLoading = this.modal.isActive = false)
+                            .catch(() => {
+                                this.$root.$emit("notify", "error", {
+                                    title: "Error",
+                                    message: config.errors.UNKNOWN_ERROR
+                                })
+                            }).finally(() => this.modal.isLoading = this.modal.isActive = false)
                     }
                     break;
 
@@ -189,7 +198,12 @@ export default {
                                 URL: data.options.URL
                             })
                             .then(() => this.updateGroups())
-                            .finally(() => this.modal.isLoading = this.modal.isActive = false)
+                            .catch(() => {
+                                this.$root.$emit("notify", "error", {
+                                    title: "Error",
+                                    message: config.errors.UNKNOWN_ERROR
+                                })
+                            }).finally(() => this.modal.isLoading = this.modal.isActive = false)
                     }
                     break;
 

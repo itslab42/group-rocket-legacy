@@ -19,6 +19,7 @@
   "dependencies": {
     "@babel/polyfill": "^7.12.1",
     "axios": "^0.21.1",
+    "buefy": "^0.9.4",
     "bulma-fluent": "^0.4.3",
     "firebase": "^8.2.10",
     "izitoast": "^1.4.0",

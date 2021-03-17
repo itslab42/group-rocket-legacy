@@ -1,11 +1,37 @@
 <template>
     <div :class="$style['px-4']">
+        <!-- Title -->
         <div :class="$style['py-4']">
-            <div :class="$style['has-text-centered']">
-                <div :class="$style['subtitle']">{{ group.name }}</div>
+            <div :class="[$style['columns'], $style['has-text-centered']]">
+                <div :class="$style['column']">
+                    <div :class="$style['subtitle']">{{ group.name }}</div>
+                </div>
             </div>
         </div>
-        <div :class="$style['py-2']">
+        <!-- settings -->
+        <div :class="$style['py-4']">
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            <span>FB Group Name</span>
+                            <div :class="$style['control']">
+                                <input :class="$style['input']" v-model="group.name">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            <span>FB Group URL</span>
+                            <div :class="$style['control']">
+                                <input :class="$style['input']" v-model="group.URL">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
             <div :class="$style['columns']">
                 <div :class="$style['column']">
                     <div :class="$style['field']">
@@ -22,7 +48,7 @@
                         <label :class="$style['label']">
                             Group rules acceptance required? <span :class="$style['has-text-danger-dark']">*</span>
                             <div :class="$style['control']">
-                                <div :class="$style['select']">
+                                <div :class="$style['select']" style="width: 100%">
                                     <select v-model="group.settings.groupRules">
                                         <option value="">Select a Option</option>
                                         <option value="true">Yes</option>
@@ -35,6 +61,18 @@
                 </div>
             </div>
         </div>
+        <!-- Captured Info -->
+        <div :class="$style['py-4']">
+            <div :class="$style['columns']">
+                <div :class="[$style['column'], $style['has-text-centered']]">Captured Information</div>
+            </div>
+            <ul>
+                <li>FB Group Name</li>
+                <li>First Name</li>
+                <li>Last Name</li>
+            </ul>
+        </div>
+        <!-- questions -->
         <div :class="$style['py-2']">
             <div :class="$style['card']">
                 <header :class="$style['card-header']">
@@ -71,6 +109,9 @@
         </div>
         <div :class="$style['py-2']">
             <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <a :href="group.URL" target="_blank" :class="[$style['button'], $style['is-link'], $style['is-small']]" style="margin-left: auto">Visit FB Group</a>
+                </div>
                 <div :class="[$style['column'], $style['has-text-right']]">
                     <button type="submit" :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="validateForm">Save</button>
                 </div>
@@ -102,8 +143,6 @@ export default {
             defaultFields: [
                 {name: "email"},
                 {name: "phone"},
-                {name: "firstName"},
-                {name: "lastName"},
                 {name: "dateOfBirth"},
                 {name: "address1"},
                 {name: "city"},
@@ -147,13 +186,14 @@ export default {
         },
         validateForm: function () {
             this.isLoading = true
-            this.database.child('groups').child(this.group.id).set(this.group).then(() => this.isLoading = false)
+            this.database.child('groups').child(this.group.id).set(this.group)
+                .then(() => this.isLoading = false)
+                .then(() => this.$root.$emit('notify', "success", {
+                    title: "Success",
+                    message: "Group settings have been updated successfully."
+                }))
         }
-    },
-    // mounted() {
-    //     console.log(this.fields)
-    //     console.log(this.group)
-    // }
+    }
 }
 </script>
 

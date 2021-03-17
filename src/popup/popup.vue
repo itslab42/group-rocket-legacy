@@ -10,9 +10,9 @@
                 <div :class="[$style.title, $style['hg-title']]">HelloWare Group Rocket</div>
                 <div :class="[$style.subtitle, $style['hg-subtitle']]">Powering Business Relationship</div>
                 <div :class="$style['is-size-6']">Logged In as: {{ user.email }}</div>
-                <div :class="[$style.columns, $style['is-mobile'], $style['mt-2']]">
-                    <div :class="$style.column"><button :class="[$style['button'], $style['is-link']]" @click="redirectToSettings">Settings</button></div>
-                    <div :class="$style.column"><button :class="[$style['button'], $style['is-danger']]" @click="Logout">Logout</button></div>
+                <div :class="[$style['columns'], $style['is-mobile'], $style['mt-2']]">
+                    <div :class="$style['column']"><button :class="[$style['button'], $style['is-link']]" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
+                    <div :class="$style['column']"><button :class="[$style['button'], $style['is-danger']]" @click="Logout" style="width: 100%">Logout</button></div>
                 </div>
             </div>
             <div v-else>

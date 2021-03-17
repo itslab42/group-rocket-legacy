@@ -20,6 +20,7 @@ function configGenerator(env) {
         entry: {
             background: './src/background.js',
             babel: '@babel/polyfill',
+            contacts: './src/contacts',
             content: './src/content',
             popup: './src/popup',
             options: './src/options',
@@ -111,6 +112,12 @@ function configGenerator(env) {
                 template: path.resolve(__dirname, "public", "template.html"),
                 chunks: ['babel', 'options']
             }),
+            new HtmlWebpackPlugin({
+                title: "Contacts - HelloWare Group Rocket",
+                filename: "contacts.html",
+                template: path.resolve(__dirname, "public", "template.html"),
+                chunks: ['contacts']
+            })
         ],
         optimization: {
             minimize: !isDevMode,
@@ -127,22 +134,7 @@ function configGenerator(env) {
             ],
             mergeDuplicateChunks: true,
             moduleIds: "deterministic",
-            sideEffects: false,
-            runtimeChunk: 'single',
-            splitChunks: {
-                chunks: 'all',
-                maxInitialRequests: Infinity,
-                minSize: 0,
-                cacheGroups: {
-                    vendor: {
-                        test: /[\\/]node_modules[\\/]/,
-                        name(module) {
-                            const packageName = module.context.match(/[\\/]node_modules[\\/](.*?)([\\/]|$)/)[1];
-                            return `npm.${packageName.replace('@', '')}`;
-                        },
-                    },
-                },
-            },
+            sideEffects: false
         },
         resolve: {
             extensions: ['.js', '.vue'],
