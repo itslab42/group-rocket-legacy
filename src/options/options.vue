@@ -10,7 +10,7 @@
                 </div>
             </div>
         </div>
-        <div :class="$style['loader-container']" v-else>
+        <div :class="$style['hg-container']" v-else>
             <div :class="$style['loader-wrapper']">
                 <div :class="{[$style['loader']]: user.isLoading}"></div>
                 <div :class="$style['mt-4']">{{ user.currentAction }}</div>
@@ -42,13 +42,17 @@ export default {
                 fields: null,
                 databaseRef: null,
                 isLoggedIn: false,
-                // activeTab: "HelloWare Test Dummies Group",
                 activeTab: "Account",
                 isLoading: true,
                 currentAction: "Logging you in...",
                 nextMessage: null
             },
             defaults: {...config.userDefaults, isLoading: false}
+        }
+    },
+    computed: {
+        apiKey: function() {
+            return this.user.apiKey
         }
     },
     components: {sidebar, account, settings, group},
@@ -58,13 +62,17 @@ export default {
         },
         notify: function (type, options) {
             if(!["info", "success", "warning", "error", "show"].includes(type)) return;
+            Object.keys(config.defaultNotyOptions).forEach(each => {
+                if(!options[each]) options[each] = config.defaultNotyOptions[each]
+            })
             notification[type]({
                 title: options.title,
                 message: options.message,
-                closeOnEscape: true,
-                closeOnClick: true,
-                position: "topRight",
-                displayMode: 2
+                closeOnEscape: options.closeOnEscape,
+                closeOnClick: options.closeOnClick,
+                position: options.position,
+                displayMode: options.displayMode,
+                onClosing: options.onClosing
             });
         },
         fetchHighLevelAPI(type, url, headers, data) {
@@ -88,7 +96,7 @@ export default {
                     this.user.currentAction = msg
                 } else this.user.currentAction = config.errors.DATA_FETCH_ERROR
             })
-        },
+        }
     },
     mounted: function() {
         Firebase.auth().onAuthStateChanged(user => {
@@ -106,26 +114,16 @@ export default {
                         this.user.apiKey = data.apiKey ? data.apiKey : null
                         this.user.groups = data.groups ? Object.values(data.groups) : null
                     }
-                }).then(() => {
+                }).then(async () => {
                     if(this.user.apiKey !== null) {
-                        this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                        await this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
                             Authorization: `Bearer ${this.user.apiKey}`
                         }).then(response => {
                             if(response && !this.isEmpty(response)) {
                                 this.user.fields = response.customFields
                             } else this.user.fields = []
                             if(config.isDebugMode) console.log(this.user.fields)
-                        }).then(() => {
-                            // Updating the AuthState
-                            this.user.currentAction = "You are Logged In"
-                            this.user.isLoggedIn = !!user
-                            this.user.isLoading = !user
-                            console.log(this.user)
                         })
-                    } else {
-                        this.user.currentAction = "You are Logged In"
-                        this.user.isLoggedIn = !!user
-                        this.user.isLoading = !user
                     }
                 }).catch((error) => {
                     this.notify("error", {
@@ -134,6 +132,9 @@ export default {
                     })
                     this.user.currentAction = config.messages.REFRESH
                     if(config.isDebugMode) console.error(error);
+                }).finally(() => {
+                    this.user.isLoggedIn = !!user
+                    this.user.isLoading = !user
                 })
             } else {
                 Object.keys(this.defaults).forEach(each => this.user[each] = this.defaults[each])

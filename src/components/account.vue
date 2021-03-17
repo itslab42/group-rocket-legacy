@@ -13,16 +13,6 @@
                             <div :class="$style['column']">
                                 <div :class="$style['field']">
                                     <label :class="$style['label']">
-                                        <span>Name</span>
-                                        <div :class="[$style['control'], $style['mt-2']]">
-                                            <input :class="$style['input']" type="text" v-model="user.displayName" readonly>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            <div :class="$style['column']">
-                                <div :class="$style['field']">
-                                    <label :class="$style['label']">
                                         <span>E-mail</span>
                                         <div :class="[$style['control'], $style['mt-2']]">
                                             <input :class="$style['input']" type="email" v-model="user.email" readonly>
@@ -30,16 +20,12 @@
                                     </label>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="">
-                        <div :class="$style['columns']">
                             <div :class="$style['column']">
                                 <div :class="$style['field']">
                                     <label :class="$style['label']">
                                         <span>HelloWare API Key</span>
                                         <div :class="[$style['control'], $style['mt-2']]">
-                                            <input :class="$style['input']" type="text" placeholder="Your HelloWare API Key goes here..." v-model="apiKey" :readonly="!isApiKeyEditable">
+                                            <input :class="$style['input']" type="text" placeholder="Your HelloWare API Key goes here..." ref="apiKey" v-model="apiKey" :readonly="!isApiKeyEditable">
                                         </div>
                                     </label>
                                 </div>
@@ -55,36 +41,6 @@
                         </div>
                     </div>
                 </form>
-            </div>
-            <div :class="$style['py-4']">
-                <div :class="[]">
-                    <div :class="$style['mb-5']">
-                        <div :class="$style['card']">
-                            <header :class="$style['card-header']">
-                                <div :class="[$style['card-header-title'], $style['HG-card-title']]">Pending Contacts</div>
-                            </header>
-                            <div :class="$style['card-content']">
-                                <table :class="$style['table']">
-                                    <tbody v-if="!!pendingContacts">
-                                        <tr>
-                                            <th>Applicant Name</th>
-                                            <th>Answer 1</th>
-                                            <th>Answer 2</th>
-                                            <th>Answer 3</th>
-                                        </tr>
-                                        <tr v-for="contact in pendingContacts[0]">
-                                            <td>{{ contact.applicantName }}</td>
-                                            <td :class="$style['has-text-right']" v-for="data in contact.applicantAnswers">{{ data.answer }}</td>
-                                        </tr>
-                                    </tbody>
-                                    <tbody v-else>
-                                        <tr>No Records Found!</tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -104,21 +60,18 @@ export default {
             apiKey: !!this.user.apiKey ? this.user.apiKey : null,
             isApiKeyEditable: false,
             apiKeyEditButtonText: "Edit",
-            pendingContacts: null
         }
     },
     watch: {
         isApiKeyEditable: {
-            handler(val) {
-                console.log(val)
+            handler(editable) {
+                if(editable) this.$refs.apiKey.focus()
+                else this.apiKey = this.user.apiKey
             }
         }
     },
     methods: {
         toggleApiKeyEditButton() {
-            if(this.isApiKeyEditable) {
-                this.apiKey = this.user.apiKey
-            }
             this.isApiKeyEditable = !this.isApiKeyEditable
             this.apiKeyEditButtonText = this.isApiKeyEditable ? "Close" : "Edit"
         },
@@ -132,18 +85,20 @@ export default {
                     .then(() => {
                         this.$root.$emit('notify', "success", {
                             title: "Success",
-                            message: config.messages.API_KEY_UPDATED
+                            message: config.messages.API_KEY_UPDATED,
+                            onClosing: function () {window.location.reload()}
                         });
-                        // window.location.reload();
                     }).catch((error) => {
                     this.$root.$emit('notify', "error", {
                         title: "Error",
-                        message: config.errors.UNKNOWN_ERROR
+                        message: config.errors.UNKNOWN_ERROR,
+                        onClosing: function() {window.location.reload()}
                     });
                     console.log(error)
                 }).finally(() => {
                     this.user.apiKey = this.apiKey
                     this.user.isLoading = false
+                    this.toggleApiKeyEditButton()
                 })
             } else {
                 this.$root.$emit('notify', "error", {
@@ -154,14 +109,6 @@ export default {
             }
             e.preventDefault()
         }
-    },
-    mounted() {
-        chrome.storage.local.get(["HellowareProfileData"], data => {
-            if(!!data.HellowareProfileData) {
-                this.pendingContacts = data.HellowareProfileData
-                console.log(this.pendingContacts[0])
-            }
-        })
     }
 }
 </script>

@@ -3,6 +3,15 @@ import errors from './errors';
 
 const config = {
     baseURI: "https://grouptools.helloware.io/",
+    defaultNotyOptions: {
+        title: "Error",
+        message: "Something's Wrong",
+        closeOnEscape: true,
+        closeOnClick: true,
+        position: "topRight",
+        displayMode: 2,
+        onClosing: function() {}
+    },
     firebaseConfig: {
         apiKey: "AIzaSyCqrZScSFGCBvxL_Lv_hgVOrWKNgJ4Hw-Y",
         databaseURL: "https://helloware-group-rocket-default-rtdb.firebaseio.com",

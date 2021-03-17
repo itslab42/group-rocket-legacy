@@ -1,11 +1,9 @@
 const path = require('path'),
     HtmlWebpackPlugin = require('html-webpack-plugin'),
     CopyWebpackPlugin = require('copy-webpack-plugin'),
-    ExtensionReloader  = require('webpack-extension-reloader'),
     MiniCssExtractPlugin = require("mini-css-extract-plugin"),
     OptimizeCssAssetsPlugin = require("optimize-css-assets-webpack-plugin"),
     TerserPlugin = require("terser-webpack-plugin"),
-    BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin,
     { VueLoaderPlugin } = require('vue-loader'),
     { CleanWebpackPlugin } = require('clean-webpack-plugin');
 
@@ -21,6 +19,7 @@ function configGenerator(env) {
         watch: isDevMode,
         entry: {
             background: './src/background.js',
+            babel: '@babel/polyfill',
             content: './src/content',
             popup: './src/popup',
             options: './src/options',
@@ -88,8 +87,6 @@ function configGenerator(env) {
             ]
         },
         plugins: [
-            // new BundleAnalyzerPlugin(),
-            // new ExtensionReloader(),
             new MiniCssExtractPlugin({
                 filename: 'css/[name].css',
             }),
@@ -112,7 +109,7 @@ function configGenerator(env) {
                 title: "Settings - HelloWare Group Rocket",
                 filename: "options.html",
                 template: path.resolve(__dirname, "public", "template.html"),
-                chunks: ['options']
+                chunks: ['babel', 'options']
             }),
         ],
         optimization: {
@@ -131,6 +128,21 @@ function configGenerator(env) {
             mergeDuplicateChunks: true,
             moduleIds: "deterministic",
             sideEffects: false,
+            runtimeChunk: 'single',
+            splitChunks: {
+                chunks: 'all',
+                maxInitialRequests: Infinity,
+                minSize: 0,
+                cacheGroups: {
+                    vendor: {
+                        test: /[\\/]node_modules[\\/]/,
+                        name(module) {
+                            const packageName = module.context.match(/[\\/]node_modules[\\/](.*?)([\\/]|$)/)[1];
+                            return `npm.${packageName.replace('@', '')}`;
+                        },
+                    },
+                },
+            },
         },
         resolve: {
             extensions: ['.js', '.vue'],
