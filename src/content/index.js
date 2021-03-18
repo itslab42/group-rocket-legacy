@@ -93,7 +93,7 @@ function startHGRender() {
             let pendingContacts = []
             if(!!contacts.HelloWarePendingContacts) {
                 pendingContacts = [...new Set(contacts.HelloWarePendingContacts.concat(data))];
-            } else pendingContacts.push(data)
+            } else pendingContacts = [...new Set(pendingContacts.concat(data))];
             CS.local.set({HelloWarePendingContacts: pendingContacts}, () => {
                 notify("success", {
                     title: "Success",
@@ -109,7 +109,8 @@ function startHGRender() {
             firstName = fullName[0],
             lastName = fullName[fullName.length - 1],
             username = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
-            applicantAnswers = [];
+            applicantAnswers = [],
+            FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1];
 
         wrapper.find("ul li").each(function () {
             applicantAnswers.push({
@@ -118,7 +119,7 @@ function startHGRender() {
             });
         });
 
-        return {applicantName, firstName, lastName, applicantAnswers, username}
+        return {applicantName, firstName, lastName, applicantAnswers, username, FBGroupName}
     }
 
     // Helpers

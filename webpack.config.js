@@ -10,8 +10,8 @@ const path = require('path'),
 // eslint-disable-next-line
 function configGenerator(env) {
     const isDevMode = (env.mode === 'dev'),
-        cssLocalIdentName = isDevMode ? '[name]__[local]' : '[hash:base64:5]',
-        filesLocalIdentName = isDevMode ? '[name].[ext]' : '[contenthash:5].[ext]';
+        cssLocalIdentName = isDevMode ? '[name]__[local]' : '[hash:base64:8]',
+        filesLocalIdentName = isDevMode ? '[name].[ext]' : '[contenthash:8].[ext]';
 
     return {
         mode: isDevMode ? 'development' : 'production',
