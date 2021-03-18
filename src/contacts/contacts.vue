@@ -1,23 +1,36 @@
 <template>
     <section :class="$style['section']">
-        <div :class="$style['columns']">
-            <div :class="$style['column']">
-                <button :class="[$style['button'], $style['is-link'], $style['is-small']]" @click="redirectToOptionsPage">Go to settings</button>
-            </div>
-            <div :class="$style['column']">
-                <div :class="$style['control']">
-                    <div :class="$style['select']">
-                        <label>
-                            <select v-model="activeGroup">
-                                <option value="all">All</option>
-                                <option v-for="group in FBGroups" :value="group" style="text-transform: capitalize">{{ group }}</option>
-                            </select>
-                        </label>
+        <div :class="$style['content']" v-if="!!user.isLoggedIn">
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small']]" @click="redirectToOptionsPage">Go to settings</button>
+                </div>
+                <div :class="$style['column']">
+                    <div :class="$style['control']">
+                        <div :class="$style['select']">
+                            <label>
+                                <select v-model="activeGroup">
+                                    <option value="all">All</option>
+                                    <option v-for="group in FBGroups" :value="group" style="text-transform: capitalize">{{ group }}</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div :class="$style['column']">
+                    <div :class="$style['control']">
+                        <div :class="$style['select']">
+                            <label>
+                                <select v-model="activeContacts">
+                                    <option value="pending">Pending</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div :class="$style['table-container']">
+            <div :class="$style['table-container']">
                 <table :class="[$style['table'], $style['is-fullwidth'], $style['is-responsive'], $style['is-striped']]">
                     <thead>
                     <tr>
@@ -43,40 +56,55 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        <div :class="$style['hg-container']" v-else>
+            <div :class="$style['loader-wrapper']">
+                <div :class="{[$style['loader']]: user.isLoading}"></div>
+                <div :class="$style['mt-4']">{{ user.currentAction }}</div>
+            </div>
+        </div>
     </section>
 </template>
 
 <script>
 import firebase from '@services/firebase';
+import config from '@config';
 
 export default {
     data() {
         return {
+            activeContacts: "pending",
             activeGroup: "all",
-            contacts: []
+            pendingContacts: [],
+            completedContacts: [],
+            user: {
+                databaseRef: null,
+                isLoading: true,
+                isLoggedIn: false,
+                currentAction: "Logging you in..."
+            }
         }
     },
     computed: {
         FBGroups: function() {
-            return this.contacts.map(each => each.FBGroupName).filter((value, index, self) =>{
+            return this.pendingContacts.map(each => each.FBGroupName).filter((value, index, self) =>{
                 return self.indexOf(value) === index;
             })
         },
         filteredContacts: function() {
             if(this.FBGroups.includes(this.activeGroup)) {
-                return this.contacts.filter(each => each.FBGroupName === this.activeGroup)
-            } else return this.contacts
+                if(this.activeContacts === "pending") return this.pendingContacts.filter(each => each.FBGroupName === this.activeGroup)
+                if(this.activeContacts === "completed") return this.completedContacts.filter(each => each.FBGroupName === this.activeGroup)
+            } else {
+                if(this.activeContacts === "pending") return this.pendingContacts
+                if(this.activeContacts === "completed") return this.completedContacts
+            }
         }
     },
     methods: {
-        loadLocalChromeData() {
-            this.isLoading = true
+        loadPendingContacts() {
             chrome.storage.local.get(["HelloWarePendingContacts"], data => {
-                if(!!data.HelloWarePendingContacts) {
-                    this.contacts = data.HelloWarePendingContacts
-                    this.isLoading = false
-                    console.log(data.HelloWarePendingContacts)
-                }
+                if(!!data.HelloWarePendingContacts) this.pendingContacts = data.HelloWarePendingContacts
             })
         },
         redirectToOptionsPage() {
@@ -84,7 +112,31 @@ export default {
         }
     },
     mounted() {
-        this.loadLocalChromeData()
+        firebase.auth().onAuthStateChanged(user => {
+            if(!!user) {
+                this.user.databaseRef = firebase.database().ref('users').child(user.uid);
+                this.user.isLoggedIn = !!user
+
+                this.loadPendingContacts()
+                this.user.currentAction = config.messages.FETCHING_DATA
+                this.user.databaseRef.get().then(snapshot => {
+                    if (snapshot.exists()) {
+                        let data = snapshot.val();
+                        this.completedContacts = data.contacts ? data.contacts : []
+                    }
+                }).catch((error) => {
+                    this.notify("error", {
+                        title: "Error",
+                        message: config.errors.DATA_FETCH_ERROR
+                    })
+                    if(config.isDebugMode) console.error(error);
+                }).finally(() => this.user.isLoading = false)
+            } else {
+                this.user.currentAction = config.messages.LOGIN_REQUIRED
+                this.user.databaseRef = null
+                this.user.isLoggedIn = this.user.isLoading = false
+            }
+        })
     }
 }
 </script>
@@ -92,4 +144,5 @@ export default {
 <style lang="scss" module>
 @import "~bulma";
 @import "~bulma-fluent";
+@import "../options/styles/styles";
 </style>
