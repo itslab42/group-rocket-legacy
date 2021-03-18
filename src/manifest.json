@@ -34,7 +34,7 @@
     }
   },
   "content_scripts": [{
-    "matches": ["https://*.facebook.com/groups/*", "*://*.facebook.com/*/*/member-requests/", "*://*.facebook.com/*/*/requests/"],
+    "matches": ["https://*.facebook.com/groups/*/member-requests/*", "https://*.facebook.com/groups/*/requests/*"],
     "css": ["css/modal.css", "css/iziToast.min.css"],
     "js": ["js/jquery.min.js", "js/content.js"],
     "run_at": "document_end"

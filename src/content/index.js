@@ -105,7 +105,10 @@ function startHGRender() {
     function scrapData(wrapper) {
         const nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
             applicantName = nameWrapper.text(),
-            applicantUsername = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
+            fullName = applicantName.split(' '),
+            firstName = fullName[0],
+            lastName = fullName[fullName.length - 1],
+            username = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
             applicantAnswers = [];
 
         wrapper.find("ul li").each(function () {
@@ -115,7 +118,7 @@ function startHGRender() {
             });
         });
 
-        return {applicantName, applicantAnswers, applicantUsername}
+        return {applicantName, firstName, lastName, applicantAnswers, username}
     }
 
     // Helpers
