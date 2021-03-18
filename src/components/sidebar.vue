@@ -30,7 +30,7 @@ export default {
     },
     methods: {
         redirectToContacts() {
-            window.open(chrome.runtime.getURL('contacts.html'));
+            window.location.href = chrome.runtime.getURL('contacts.html');
         },
         setActive: function (tab) {
             this.user.activeTab = tab

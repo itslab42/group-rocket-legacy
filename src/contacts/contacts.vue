@@ -1,20 +1,39 @@
 <template>
-    <section>
-        <b-table :data="contacts" :loading="loading" :paginated="isPaginated" :per-page="perPage" :current-page.sync="currentPage" :default-sort-direction="defaultSortDirection"
-            @page-change="onPageChange"
-            default-sort="eyeColor"
-            aria-next-label="Next page"
-            aria-previous-label="Previous page"
-            aria-page-label="Page"
-            aria-current-label="Current page">
-            <b-table-column field="firstName" label="First Name" sortable v-slot="props">{{ props.row.firstName }}</b-table-column>
-            <b-table-column field="lastName" label="Last Name" sortable v-slot="props">{{ props.row.lastName }}</b-table-column>
-            <b-table-column field="applicantName" label="Full Name" sortable v-slot="props">{{ props.row.applicantName }}</b-table-column>
-            <b-table-column field="username" label="Username (beta)" sortable v-slot="props">{{ props.row.username }}</b-table-column>
-            <b-table-column field="applicantAnswers[0]" label="Answer 1" sortable v-slot="props">{{ props.row.applicantAnswers[0] }}</b-table-column>
-            <b-table-column field="applicantAnswers[1]" label="Answer 2" sortable v-slot="props">{{ props.row.applicantAnswers[1] }}</b-table-column>
-            <b-table-column field="applicantAnswers[2]" label="Answer 3" sortable v-slot="props">{{ props.row.applicantAnswers[2] }}</b-table-column>
-        </b-table>
+    <section :class="$style['section']">
+        <div :class="$style['container']">
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small']]" @click="redirectToOptionsPage">Go to settings</button>
+                </div>
+            </div>
+            <div :class="$style['table-container']">
+                <table :class="[$style['table'], $style['is-fullwidth'], $style['is-responsive'], $style['is-striped']]">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>UserName (beta)</th>
+                        <th>Question 1</th>
+                        <th>Question 2</th>
+                        <th>Question 3</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr v-for="contact in contacts">
+                        <td>{{ contact.applicantName }}</td>
+                        <td>{{ contact.username }}</td>
+                        <td>{{ contact.firstName }}</td>
+                        <td>{{ contact.lastName }}</td>
+                        <td v-for="data in contact.applicantAnswers">{{ data.answer }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+<!--        <div v-for="(column, index) in columns" :key="index" class="control">-->
+<!--            <b-checkbox v-model="column.display">{{ column.title }}</b-checkbox>-->
+<!--        </div>-->
     </section>
 </template>
 
@@ -22,33 +41,40 @@
 export default {
     data() {
         return {
-            contacts: [],
-            isPaginated: true,
-            paginationPosition: 'bottom',
-            defaultSortDirection: 'asc',
-            currentPage: 1,
-            perPage: 10,
-            loading: false
+            columns: {
+                fullName: {title: 'Full Name', display: true },
+                userName: {title: 'UserName (beta)', display: true },
+                firstName: {title: 'First Name', display: true },
+                lastName: {title: 'Last Name', display: true },
+                answer1: {title: "Answer 1", display: true},
+                answer2: {title: "Answer 2", display: true},
+                answer3: {title: "Answer 3", display: true}
+            },
+            contacts: []
         }
     },
     methods: {
         loadLocalChromeData() {
-            this.loading = true
+            this.isLoading = true
             chrome.storage.local.get(["HelloWarePendingContacts"], data => {
                 if(!!data.HelloWarePendingContacts) {
                     this.contacts = data.HelloWarePendingContacts
-                    this.loading = false
+                    this.isLoading = false
                     console.log(data.HelloWarePendingContacts)
                 }
             })
         },
-        onPageChange(page) {
-            this.currentPage = page
-            this.loadLocalChromeData()
-        },
+        redirectToOptionsPage() {
+            window.location.href= chrome.runtime.getURL('options.html');
+        }
     },
     mounted() {
         this.loadLocalChromeData()
     }
 }
 </script>
+
+<style lang="scss" module>
+@import "~bulma";
+@import "~bulma-fluent";
+</style>
