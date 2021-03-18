@@ -60,6 +60,35 @@
                     </div>
                 </div>
             </div>
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            Google Sheet <b>ID</b> <span :class="$style['has-text-danger-dark']">*</span>
+                            <div :class="$style['control']">
+                                <input :class="$style['input']" type="text" v-model="group.settings.googleSheetURL">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div :class="$style['column']">
+                    <div :class="$style['field']">
+                        <label :class="$style['label']">
+                            Send Data to CRM/Google Sheets/Both? <span :class="$style['has-text-danger-dark']">*</span>
+                            <div :class="$style['control']">
+                                <div :class="$style['select']" style="width: 100%">
+                                    <select v-model="group.settings.sendDataTo">
+                                        <option value="">Select a Option</option>
+                                        <option value="crm">CRM</option>
+                                        <option value="google">Google Sheets</option>
+                                        <option value="both">Both</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
         </div>
         <!-- Captured Info -->
         <div :class="$style['py-4']">

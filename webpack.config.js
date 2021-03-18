@@ -6,6 +6,8 @@ const path = require('path'),
     TerserPlugin = require("terser-webpack-plugin"),
     { VueLoaderPlugin } = require('vue-loader'),
     { CleanWebpackPlugin } = require('clean-webpack-plugin');
+const NodePolyfillPlugin = require("node-polyfill-webpack-plugin")
+
 
 // eslint-disable-next-line
 function configGenerator(env) {
@@ -88,6 +90,7 @@ function configGenerator(env) {
             ]
         },
         plugins: [
+            new NodePolyfillPlugin(),
             new MiniCssExtractPlugin({
                 filename: 'css/[name].css',
             }),

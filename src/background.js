@@ -1,3 +1,4 @@
+import axios from 'axios';
 import firebase from '@services/firebase';
 import config from '@config';
 
@@ -5,9 +6,10 @@ const CR = chrome.runtime,
     CS = chrome.storage
 
 let isApiKeyValid = false,
-    isXHRInProgress = false;
+    isXHRInProgress = false,
+    apiKey = "";
 
-window.onload = function() {
+    window.onload = function() {
     // Listen for auth state changes.
     firebase.auth().onAuthStateChanged((user) => {
         let userData = {};
@@ -23,9 +25,8 @@ window.onload = function() {
     });
     checkApiKeyValidity();
     setInterval(checkApiKeyValidity, 8e3)
-    // setInterval(checkPendingContacts, 2000);
+    setInterval(checkPendingContacts, 2000);
 };
-
 CR.onMessage.addListener((request, sender, sendResponse) => {
     switch(request.action) {
         case "validateUser":
@@ -43,21 +44,53 @@ function checkApiKeyValidity() {
     if(!!databaseRef) {
         databaseRef.get().then(snapshot => {
             if (snapshot.exists()) {
-                isApiKeyValid = !!(snapshot.val().apiKey)
+                let data = snapshot.val()
+                isApiKeyValid = !!(data.apiKey)
+                apiKey = data.apiKey
             } else isApiKeyValid = false
         })
     }
 }
 function checkPendingContacts() {
     if(isXHRInProgress) return;
-    CS.sync.get(["Helloware"], data => {
-        if(!!data.Helloware) {
-            console.log(data.Helloware)
-            console.log(data.Helloware.pendingContacts);
-        }
-    })
-}
 
+    if(!!apiKey) {
+        CS.local.get(["HelloWarePendingContacts"], data => {
+            if(!!data.HelloWarePendingContacts) {
+                isXHRInProgress = true
+                let promises = [];
+                data.HelloWarePendingContacts.forEach(each => {
+                    let formData = JSON.stringify({
+                        name: each.applicantName,
+                        firstName: each.firstName,
+                        lastName: each.lastName,
+                        email: each.validationEmail
+                    })
+                    promises.push(
+                        axios({
+                            method: 'post',
+                            url: 'https://rest.gohighlevel.com/v1/contacts/',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${apiKey}`
+                            },
+                            data: formData
+                        })
+                    )
+                })
+                Promise.all(promises).then(response => {
+                    CS.local.get(["HelloWarePendingContacts"], finalContacts => {
+                        if(!!finalContacts.HelloWarePendingContacts) {
+                            let responseEmail = response.map(each => each.data.contact.email)
+                            let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
+                            CS.local.set({HelloWarePendingContacts: residualContacts})
+                        }
+                    })
+                }).then(() => isXHRInProgress = false);
+            }
+        })
+    }
+}
 // Handling Install, Update and Uninstall Events
 CR.onInstalled.addListener((details) => {
     if(!config.isDebugMode) {

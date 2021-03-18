@@ -3,6 +3,11 @@
         <div :class="$style['content']" v-if="!!user.isLoggedIn">
             <div :class="$style['columns']">
                 <div :class="$style['column']">
+                    <div :class="[$style['subtitle'], $style['hg-subtitle']]">Pending Contacts</div>
+                </div>
+            </div>
+            <div :class="$style['columns']">
+                <div :class="$style['column']">
                     <button :class="[$style['button'], $style['is-link'], $style['is-small']]" @click="redirectToOptionsPage">Go to settings</button>
                 </div>
                 <div :class="$style['column']">
@@ -12,18 +17,6 @@
                                 <select v-model="activeGroup">
                                     <option value="all">All</option>
                                     <option v-for="group in FBGroups" :value="group" style="text-transform: capitalize">{{ group }}</option>
-                                </select>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div :class="$style['column']">
-                    <div :class="$style['control']">
-                        <div :class="$style['select']">
-                            <label>
-                                <select v-model="activeContacts">
-                                    <option value="pending">Pending</option>
-                                    <option value="completed">Completed</option>
                                 </select>
                             </label>
                         </div>

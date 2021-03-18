@@ -110,7 +110,8 @@ function startHGRender() {
             lastName = fullName[fullName.length - 1],
             username = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
             applicantAnswers = [],
-            FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1];
+            FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
+            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com"
 
         wrapper.find("ul li").each(function () {
             applicantAnswers.push({
@@ -119,7 +120,7 @@ function startHGRender() {
             });
         });
 
-        return {applicantName, firstName, lastName, applicantAnswers, username, FBGroupName}
+        return {applicantName, firstName, lastName, applicantAnswers, username, FBGroupName, validationEmail}
     }
 
     // Helpers

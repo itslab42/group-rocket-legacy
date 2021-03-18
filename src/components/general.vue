@@ -160,6 +160,8 @@ export default {
                                 name: data.options.name,
                                 URL: data.options.URL,
                                 settings: {
+                                    googleSheetURL: "",
+                                    sendDataTo: "crm",
                                     groupTag: this.createAcronym(data.options.name),
                                     groupRules: false,
                                     questions: ["", "", ""]
