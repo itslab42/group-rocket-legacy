@@ -7,7 +7,8 @@ const CR = chrome.runtime,
 
 let isApiKeyValid = false,
     isXHRInProgress = false,
-    apiKey = "";
+    apiKey = "",
+    settings = {}
 
     window.onload = function() {
     // Listen for auth state changes.
@@ -47,6 +48,7 @@ function checkApiKeyValidity() {
                 let data = snapshot.val()
                 isApiKeyValid = !!(data.apiKey)
                 apiKey = data.apiKey
+                settings = data.groups.settings
             } else isApiKeyValid = false
         })
     }
@@ -54,6 +56,7 @@ function checkApiKeyValidity() {
 function checkPendingContacts() {
     if(isXHRInProgress) return;
 
+    console.log(settings)
     if(!!apiKey) {
         CS.local.get(["HelloWarePendingContacts"], data => {
             if(!!data.HelloWarePendingContacts) {
@@ -66,6 +69,11 @@ function checkPendingContacts() {
                         lastName: each.lastName,
                         email: each.validationEmail
                     })
+                    settings.questions.forEach((question, index) => {
+                        if(!!question._id) formData[question.name] = each.applicantAnswers[index]
+                        else formData['customField'][question._id] = each.applicantAnswers[index]
+                    })
+                    console.log(formData)
                     promises.push(
                         axios({
                             method: 'post',

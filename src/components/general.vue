@@ -164,7 +164,11 @@ export default {
                                     sendDataTo: "crm",
                                     groupTag: this.createAcronym(data.options.name),
                                     groupRules: false,
-                                    questions: ["", "", ""]
+                                    questions: [
+                                        {name: "", _id: ""},
+                                        {name: "", _id: ""},
+                                        {name: "", _id: ""}
+                                        ]
                                 }
                             })
                             .then(() => this.updateGroups())

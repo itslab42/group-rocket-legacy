@@ -119,7 +119,7 @@
                                 <div :class="$style['control']" style="display: inline-flex">
                                     <div :class="$style['select']">
                                         <label>
-                                            <select v-model="group.settings.questions[index]">
+                                            <select v-model="group.settings.questions[index].name">
                                                 <option value="">select a field</option>
                                                 <option v-for="field in totalFields" :value="field.name">{{ field.name }}</option>
                                             </select>
@@ -170,7 +170,6 @@ export default {
             isLoading: false,
             totalQuestions: 3,
             defaultFields: [
-                {name: "email"},
                 {name: "phone"},
                 {name: "dateOfBirth"},
                 {name: "address1"},
@@ -187,14 +186,6 @@ export default {
     computed: {
         totalFields: function () {
             return [...new Set(this.defaultFields.concat(this.fields))]
-        }
-    },
-    watch: {
-        'group.settings.questions': {
-            handler(val) {
-                console.log(val)
-            },
-            deep: true
         }
     },
     methods: {
@@ -215,6 +206,13 @@ export default {
         },
         validateForm: function () {
             this.isLoading = true
+            this.group.settings.questions.forEach(each => {
+                if(!["firstName", "lastName", "name", "email", "dateOfBirth", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name)) {
+                    let fieldElem = this.fields.filter(e => e.name === each.name);
+                    console.log(fieldElem)
+                    each._id = fieldElem[0].id ? fieldElem[0].id : ""
+                }
+            })
             this.database.child('groups').child(this.group.id).set(this.group)
                 .then(() => this.isLoading = false)
                 .then(() => this.$root.$emit('notify', "success", {
@@ -222,6 +220,9 @@ export default {
                     message: "Group settings have been updated successfully."
                 }))
         }
+    },
+    mounted() {
+        console.log(this.fields)
     }
 }
 </script>
