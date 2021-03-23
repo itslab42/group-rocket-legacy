@@ -8,7 +8,8 @@ const CR = chrome.runtime,
 let isApiKeyValid = false,
     isXHRInProgress = false,
     apiKey = "",
-    settings = {}
+    settings = {},
+    groups = []
 
     window.onload = function() {
     // Listen for auth state changes.
@@ -33,7 +34,7 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
         case "validateUser":
             let user = firebase.auth().currentUser
             if(!!user) {
-                sendResponse({user: {isApiKeyValid: isApiKeyValid, email: user.email}})
+                sendResponse({user: {isApiKeyValid: isApiKeyValid, email: user.email, groups: groups}})
             } else sendResponse({user: null});
             break;
     }
@@ -48,7 +49,14 @@ function checkApiKeyValidity() {
                 let data = snapshot.val()
                 isApiKeyValid = !!(data.apiKey)
                 apiKey = data.apiKey
-                settings = data.groups.settings
+                settings = data.groups
+                groups = Object.values(data.groups).map(group => {
+                    return {
+                        Id: group.id,
+                        name: group.name,
+                        URL: group.URL
+                    }
+                })
             } else isApiKeyValid = false
         })
     }
@@ -56,24 +64,25 @@ function checkApiKeyValidity() {
 function checkPendingContacts() {
     if(isXHRInProgress) return;
 
-    console.log(settings)
     if(!!apiKey) {
         CS.local.get(["HelloWarePendingContacts"], data => {
             if(!!data.HelloWarePendingContacts) {
                 isXHRInProgress = true
                 let promises = [];
                 data.HelloWarePendingContacts.forEach(each => {
-                    let formData = JSON.stringify({
+                    let formData = {
                         name: each.applicantName,
                         firstName: each.firstName,
                         lastName: each.lastName,
-                        email: each.validationEmail
+                        email: each.validationEmail,
+                        customField: {}
+                    }
+                    let groupSettings = settings[each.FBGroupID].settings
+                    groupSettings.questions.forEach((question, index) => {
+                        if(!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer: null
+                        else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null
                     })
-                    settings.questions.forEach((question, index) => {
-                        if(!!question._id) formData[question.name] = each.applicantAnswers[index]
-                        else formData['customField'][question._id] = each.applicantAnswers[index]
-                    })
-                    console.log(formData)
+                    formData = JSON.stringify(formData)
                     promises.push(
                         axios({
                             method: 'post',
