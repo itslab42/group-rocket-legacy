@@ -171,13 +171,10 @@ export default {
             totalQuestions: 3,
             defaultFields: [
                 {name: "phone"},
-                {name: "dateOfBirth"},
                 {name: "address1"},
                 {name: "city"},
                 {name: "state"},
-                {name: "country"},
                 {name: "postalCode"},
-                {name: "companyName"},
                 {name: "website"},
                 {name: "source"}
             ]
@@ -207,7 +204,7 @@ export default {
         validateForm: function () {
             this.isLoading = true
             this.group.settings.questions.forEach(each => {
-                if(!["firstName", "lastName", "name", "email", "dateOfBirth", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name)) {
+                if(!["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name)) {
                     let fieldElem = this.fields.filter(e => e.name === each.name);
                     console.log(fieldElem)
                     each._id = fieldElem[0].id ? fieldElem[0].id : ""
