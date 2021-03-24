@@ -147,10 +147,8 @@ function startHGRender() {
         })
     }
     function isValidPage() {
-        const match = window.location.href.match(
-            /\/groups\/([\w.]*)\/member-requests/
-        );
-        return match !== null;
+        const regex = /^(?:https?:\/\/www\.)facebook.com\/groups\/([\w.]*)\/(?:member-requests|requests)(?:\/?\?{0}|\/?\?.*)$/;
+        return regex.test(window.location.href)
     }
     function notify (type, options) {
         if(!["info", "success", "warning", "error", "show"].includes(type)) return;
