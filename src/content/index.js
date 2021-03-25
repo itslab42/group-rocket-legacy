@@ -11,22 +11,50 @@ function startHGRender() {
     main("init")
     setInterval(main, 2000);
     function main(mode = "") {
-        if(!isValidPage()) return false;
+        if(!isValidPage()) return;
         validateUser();
 
-        let HGR_Container = '<div id="HGR_Container" class="dhix69tm wkznzc2l sjgh65i0">' +
-            '<div class="j83agx80 l9j0dhe7 k4urcfbm">' +
-            '<div class="rq0escxv l9j0dhe7 du4w35lb hybvsw6c ue3kfks5 pw54ja7n uo3d90p7 l82x9zwi k4urcfbm ni8dbmo4 stjgntxs sbcfpzgs" style="border-radius: max(0px, min(8px, ((100vw - 4px) - 100%) * 9999)) / 8px;">' +
-            '<div class="ihqw7lf3 rq0escxv l9j0dhe7 du4w35lb j83agx80 pfnyh3mw i1fnvgqd gs1a9yip owycx6da btwxx1t3 hv4rvrfc dati1w0a discj3wi b5q2rw42 lq239pai mysgfdmx hddg9phg">' +
-            '<div style="margin: auto; color: white">' +
-                '<div class="d2edcug0 hpfvmrgz qv66sw1b c1et5uql gk29lw5a a8c37x1j keod5gw0 nxhoafnm aigsh9s9 tia6h79c fe6kdd0r mau55g9w c8b282yb iv3no6db jagab5yi g1cxx5fr lrazzd5p oo9gr5id hzawbc8m">' +
-                    '<div style="margin: auto; width: max-content">Helloware Group Rocket</div>' +
-                '</div>'+
-                '<div id="HG_wrapper" style="font-size: 1rem">'+innerHTML+'</div>'+
-                '<select id="HG_GroupSelector">' +
-                    '<option value="">No Groups Found</option>'+
-                '</select>'+
-            '</div></div></div></div></div>';
+        let HGR_Container = `<div id="HGR_Container" class="ue3kfks5 pw54ja7n dhix69tm wkznzc2l l82x9zwi uo3d90p7 cwj9ozl2 sjgh65i0">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-title oo9gr5id is-centered">${config.company.productName}</div>
+                </div>
+                <div class="card-content">
+                    <div class="columns is-mobile">
+                        <div class="column has-text-centered">
+                            <figure class="image is-128x128" style="margin: auto">
+                                <img src="https://i.imgur.com/ewoe531.png" alt="${config.company.name} Logo">
+                            </figure>
+                            <div class="hg-title oo9gr5id">${config.company.name}</div>
+                            <div class="hg-subtitle oo9gr5id">${config.company.tagline}</div>
+                        </div>
+                        <div class="column mt-5">
+                            <div class="mb-2 oo9gr5id jagab5yi">Logged In as: <code class="b3i9ofy5">arpit.ptdr@hotmail.com</code></div>
+                            <div class="columns is-mobile mt-1">
+                                <div class="column">
+                                    <div class="oo9gr5id jagab5yi">Select FB Group:</div>
+                                </div>
+                                <div class="column is-three-fifths">
+                                    <div class="select tdjehn4e">
+                                        <select class="oo9gr5id">
+                                            <option>Helloware Dummy</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="columns is-mobile">
+                                <div class="column">
+                                    <button class="button b3i9ofy5 oo9gr5id">DashBoard</button>
+                                </div>
+                                <div class="column">
+                                    <button class="button b3i9ofy5 oo9gr5id">Log Out</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
 
         let groupRequestsContainer = $('div[role="main"] > div > div > div > div');
         if(groupRequestsContainer.length > 0) {
@@ -37,9 +65,7 @@ function startHGRender() {
 
         $('div[aria-label="Approve"]').each(function () {
             if ($(this).prev(".HGR_approve").length < 1) {
-                $(this).before(
-                    `<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`
-                );
+                $(this).before(`<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`);
                 // $(this).hide();
                 $(this).remove();
             }
@@ -48,9 +74,7 @@ function startHGRender() {
         let approveAll = $('div[aria-label="Approve All"]');
         if (approveAll.length > 0) {
             if (approveAll.prev(".HGR_approveAll").length < 1) {
-                approveAll.before(
-                    `<button style="display: flex;font-size: 15px;" class="HGR_approveAll oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve All</button>`
-                );
+                approveAll.before(`<button style="display: flex;font-size: 15px;" class="HGR_approveAll oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve All</button>`);
             }
             // approveAll.hide()
             approveAll.remove()
@@ -166,7 +190,7 @@ function startHGRender() {
     }
     function setUser(user) {
         if(!!user) {
-            innerHTML = '<div style="margin: auto; color: red"><div>Logged In as: '+user.email+'</div></div>'
+            innerHTML = '<div>Logged In as: '+user.email+'</div>'
             if(user.groups.length > 0) {
                 user.groups.forEach(group => {
                     $('#HG_GroupSelector').html(`<option value="${group.Id}">${group.name}</option>`)

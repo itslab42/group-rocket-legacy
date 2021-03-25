@@ -6,13 +6,13 @@ const path = require('path'),
     TerserPlugin = require("terser-webpack-plugin"),
     { VueLoaderPlugin } = require('vue-loader'),
     { CleanWebpackPlugin } = require('clean-webpack-plugin');
-const NodePolyfillPlugin = require("node-polyfill-webpack-plugin")
+
 
 
 // eslint-disable-next-line
 function configGenerator(env) {
     const isDevMode = (env.mode === 'dev'),
-        cssLocalIdentName = isDevMode ? '[name]__[local]' : '[hash:base64:8]',
+        cssLocalIdentName = isDevMode ? '[local]' : '[hash:base64:8]',
         filesLocalIdentName = isDevMode ? '[name].[ext]' : '[contenthash:8].[ext]';
 
     return {
@@ -90,11 +90,10 @@ function configGenerator(env) {
             ]
         },
         plugins: [
-            new NodePolyfillPlugin(),
             new MiniCssExtractPlugin({
                 filename: 'css/[name].css',
             }),
-            new OptimizeCssAssetsPlugin(),
+            // new OptimizeCssAssetsPlugin(),
             new VueLoaderPlugin(),
             new CleanWebpackPlugin(),
             new CopyWebpackPlugin({

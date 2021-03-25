@@ -3,6 +3,11 @@ import errors from './errors';
 
 const config = {
     baseURI: "https://grouptools.helloware.io/",
+    company: {
+        name: "HelloWare Group",
+        tagline: "Powering Business Relationship",
+        productName: "HelloWare Group Rocket \uD83D\uDE80"
+    },
     defaultNotyOptions: {
         title: "Error",
         message: "Something's Wrong",

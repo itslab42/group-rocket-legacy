@@ -7,8 +7,8 @@
         </div>
         <div :class="[$style.container, $style['has-text-centered']]" v-if="user.isLoggedIn">
             <div v-if="user.emailVerified">
-                <div :class="[$style.title, $style['hg-title']]">HelloWare Group Rocket</div>
-                <div :class="[$style.subtitle, $style['hg-subtitle']]">Powering Business Relationship</div>
+                <div :class="[$style.title, $style['hg-title']]">{{ company.productName }}</div>
+                <div :class="[$style.subtitle, $style['hg-subtitle']]">{{ company.tagline }}</div>
                 <div :class="$style['is-size-6']">Logged In as: {{ user.email }}</div>
                 <div :class="[$style['columns'], $style['is-mobile'], $style['mt-2']]">
                     <div :class="$style['column']"><button :class="[$style['button'], $style['is-link']]" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
@@ -39,6 +39,7 @@ const CS = chrome.storage.sync
 export default {
     data: function() {
         return {
+            company: config.company,
             user: config.userDefaults,
             verificationEmailTimer: config.verificationEmailTimeInterval,
         }
