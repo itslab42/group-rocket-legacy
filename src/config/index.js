@@ -6,7 +6,10 @@ const config = {
     company: {
         name: "HelloWare Group",
         tagline: "Powering Business Relationship",
-        productName: "HelloWare Group Rocket \uD83D\uDE80"
+        productName: "HelloWare Group Rocket \uD83D\uDE80",
+        publicAssets: {
+            logoURL: "https://cdn.msgsndr.com/location%2FPgkGurMtow51WP99e3nD%2Fimages%2Fc484462e-2f4b-495b-bfe5-8c8ba68dcc92.png"
+        }
     },
     defaultNotyOptions: {
         title: "Error",

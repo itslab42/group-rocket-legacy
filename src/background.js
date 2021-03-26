@@ -31,6 +31,11 @@ let isApiKeyValid = false,
 };
 CR.onMessage.addListener((request, sender, sendResponse) => {
     switch(request.action) {
+        case "redirect":
+            if(!["dashboard"].includes(request.params.target)) return;
+            chrome.tabs.create({ url: getPageFromSlag(request.params.target) });
+            break;
+
         case "validateUser":
             let user = firebase.auth().currentUser
             if(!!user) {
@@ -39,7 +44,11 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
             break;
     }
 })
-
+function getPageFromSlag(slag) {
+    let page = ""
+    if(slag === "dashboard") page = "options.html"
+    return page;
+}
 function checkApiKeyValidity() {
     let user = firebase.auth().currentUser
     let databaseRef = !!user ? firebase.database().ref('users').child(user.uid) : null

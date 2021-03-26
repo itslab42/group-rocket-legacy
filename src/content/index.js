@@ -23,7 +23,7 @@ function startHGRender() {
                     <div class="columns is-mobile">
                         <div class="column has-text-centered">
                             <figure class="image is-128x128" style="margin: auto">
-                                <img src="https://i.imgur.com/ewoe531.png" alt="${config.company.name} Logo">
+                                <img src="${config.company.publicAssets.logoURL}" alt="${config.company.name} Logo">
                             </figure>
                             <div class="hg-title oo9gr5id">${config.company.name}</div>
                             <div class="hg-subtitle oo9gr5id">${config.company.tagline}</div>
@@ -44,10 +44,10 @@ function startHGRender() {
                             </div>
                             <div class="columns is-mobile">
                                 <div class="column">
-                                    <button class="button b3i9ofy5 oo9gr5id">DashBoard</button>
+                                    <button id="redirectToDashboardButton" class="button b3i9ofy5 oo9gr5id">DashBoard</button>
                                 </div>
                                 <div class="column">
-                                    <button class="button b3i9ofy5 oo9gr5id">Log Out</button>
+                                    <button id="logOutButton" class="button b3i9ofy5 oo9gr5id">Log Out</button>
                                 </div>
                             </div>
                         </div>
@@ -62,7 +62,6 @@ function startHGRender() {
                 groupRequestsContainer.first().prepend(HGR_Container);
             }
         }
-
         $('div[aria-label="Approve"]').each(function () {
             if ($(this).prev(".HGR_approve").length < 1) {
                 $(this).before(`<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`);
@@ -70,7 +69,6 @@ function startHGRender() {
                 $(this).remove();
             }
         });
-
         let approveAll = $('div[aria-label="Approve All"]');
         if (approveAll.length > 0) {
             if (approveAll.prev(".HGR_approveAll").length < 1) {
@@ -79,6 +77,10 @@ function startHGRender() {
             // approveAll.hide()
             approveAll.remove()
         }
+
+        $('#redirectToDashboardButton').off().on('click', function () {
+            sendMessage('redirect', {target: 'dashboard'})
+        })
         enableScroll();
         if(mode === "init") $('.modal').removeClass('is-active');
     }
@@ -203,6 +205,9 @@ function startHGRender() {
     }
     function validateUser() {
         CR.sendMessage({action: "validateUser"}, response => setUser(response.user));
+    }
+    function sendMessage(action = "", parameters = {}) {
+        CR.sendMessage({action: action, params: parameters})
     }
 }
 $(document).ready(function () {
