@@ -1,6 +1,7 @@
 module.exports = {
     chrome: {
-        CONNECTION_FAILED: "OAuth2 request failed: Connection failed."
+        CONNECTION_FAILED: "OAuth2 request failed: Connection failed.",
+        PORT_CLOSED     : "The message port closed before a response was received."
     },
     highLevel: {
         INVALID_API_KEY : "Api key is invalid."
@@ -8,6 +9,7 @@ module.exports = {
     CONNECTION_FAILED   : "Connection failed. Please check your internet",
     DATA_FETCH_ERROR    : "Unable to fetch data. Try refreshing the page",
     EMAIL_ALREADY_IN_USE: "This Email address has already been registered. Please try login",
+    INTERNAL_SERVER_ERROR: "Internal Server Error (500)",
     INVALID_API_KEY     : "Your HelloWare Api key is invalid",
     INVALID_EMAIL       : "Invalid Email Format!",
     INVALID_OAUTH_TOKEN : "Invalid OAuth Token. Please try again!",

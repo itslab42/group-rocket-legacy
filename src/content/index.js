@@ -5,8 +5,7 @@ function startHGRender() {
     const CS = chrome.storage,
         CR = chrome.runtime;
 
-    let innerHTML = '',
-        isApiKeyValid = false
+    let isApiKeyValid = false
 
     main("init")
     setInterval(main, 2000);
@@ -79,7 +78,10 @@ function startHGRender() {
         }
 
         $('#redirectToDashboardButton').off().on('click', function () {
-            sendMessage('redirect', {target: 'dashboard'})
+            sendMessage("redirect", {target: 'dashboard'}).then(r => console.log(`HelloWare API Status: ${r.status}`))
+        })
+        $('#logOutButton').off().on('click', function() {
+            sendMessage("logOut", {method: "purge"}).then(r => console.log(r))
         })
         enableScroll();
         if(mode === "init") $('.modal').removeClass('is-active');
@@ -206,8 +208,33 @@ function startHGRender() {
     function validateUser() {
         CR.sendMessage({action: "validateUser"}, response => setUser(response.user));
     }
-    function sendMessage(action = "", parameters = {}) {
-        CR.sendMessage({action: action, params: parameters})
+    function sendMessage(action = "", params = {}) {
+        return new Promise((resolve, reject) => {
+            CR.sendMessage({action: action, params: params}, response => {
+                if(CR.lastError) {
+                    let message;
+                    switch (chrome.runtime.lastError.message){
+                        case config.errors.chrome.CONNECTION_FAILED:
+                            message = config.errors.CONNECTION_FAILED
+                            break;
+
+                        case config.errors.chrome.PORT_CLOSED:
+                            message = config.errors.INTERNAL_SERVER_ERROR
+                            break;
+
+                        default:
+                            message = config.errors.UNKNOWN_ERROR
+                            break;
+                    }
+                    notify("error", {
+                        title: "Error",
+                        message: message
+                    })
+                    reject(message)
+                }
+                resolve(response)
+            })
+        })
     }
 }
 $(document).ready(function () {

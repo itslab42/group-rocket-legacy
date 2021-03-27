@@ -33,7 +33,7 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
     switch(request.action) {
         case "redirect":
             if(!["dashboard"].includes(request.params.target)) return;
-            chrome.tabs.create({ url: getPageFromSlag(request.params.target) });
+            chrome.tabs.create({ url: getPageFromSlag(request.params.target) }, sendResponse({status: "OK"}));
             break;
 
         case "validateUser":
