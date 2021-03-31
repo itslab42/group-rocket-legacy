@@ -2,101 +2,6 @@ import iziToast from "izitoast";
 import config from "@config";
 
 function startHGRender() {
-    const CS = chrome.storage,
-        CR = chrome.runtime;
-
-    let isApiKeyValid = false
-
-    main("init")
-    setInterval(main, 2000);
-    function main(mode = "") {
-        if(!isValidPage()) return;
-        validateUser();
-
-        let HGR_Container = `<div id="HGR_Container" class="ue3kfks5 pw54ja7n dhix69tm wkznzc2l l82x9zwi uo3d90p7 cwj9ozl2 sjgh65i0">
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-header-title oo9gr5id is-centered">${config.company.productName}</div>
-                </div>
-                <div class="card-content">
-                    <div class="columns is-mobile">
-                        <div class="column has-text-centered">
-                            <figure class="image is-128x128" style="margin: auto">
-                                <img src="${config.company.publicAssets.logoURL}" alt="${config.company.name} Logo">
-                            </figure>
-                            <div class="hg-title oo9gr5id">${config.company.name}</div>
-                            <div class="hg-subtitle oo9gr5id">${config.company.tagline}</div>
-                        </div>
-                        <div class="column mt-5">
-                            <div class="mb-2 oo9gr5id jagab5yi">Logged In as: <code class="b3i9ofy5">arpit.ptdr@hotmail.com</code></div>
-                            <div class="columns is-mobile mt-1">
-                                <div class="column">
-                                    <div class="oo9gr5id jagab5yi">Select FB Group:</div>
-                                </div>
-                                <div class="column is-three-fifths">
-                                    <div class="select tdjehn4e">
-                                        <select class="oo9gr5id">
-                                            <option>Helloware Dummy</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="columns is-mobile">
-                                <div class="column">
-                                    <button id="redirectToDashboardButton" class="button b3i9ofy5 oo9gr5id">DashBoard</button>
-                                </div>
-                                <div class="column">
-                                    <button id="logOutButton" class="button b3i9ofy5 oo9gr5id">Log Out</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>`;
-
-        let groupRequestsContainer = $('div[role="main"] > div > div > div > div');
-        if(groupRequestsContainer.length > 0) {
-            if(groupRequestsContainer.find('#HGR_Container').length < 1) {
-                groupRequestsContainer.first().prepend(HGR_Container);
-            }
-        }
-        $('div[aria-label="Approve"]').each(function () {
-            if ($(this).prev(".HGR_approve").length < 1) {
-                $(this).before(`<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`);
-                // $(this).hide();
-                $(this).remove();
-            }
-        });
-        let approveAll = $('div[aria-label="Approve All"]');
-        if (approveAll.length > 0) {
-            if (approveAll.prev(".HGR_approveAll").length < 1) {
-                approveAll.before(`<button style="display: flex;font-size: 15px;" class="HGR_approveAll oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve All</button>`);
-            }
-            // approveAll.hide()
-            approveAll.remove()
-        }
-
-        $('#redirectToDashboardButton').off().on('click', function () {
-            sendMessage("redirect", {target: 'dashboard'}).then(r => console.log(`HelloWare API Status: ${r.status}`))
-        })
-        $('#logOutButton').off().on('click', function() {
-            sendMessage("logOut", {method: "purge"}).then(r => console.log(r))
-        })
-        enableScroll();
-        if(mode === "init") $('.modal').removeClass('is-active');
-    }
-    function init() {
-        $("body")
-            .off()
-            .on("click", "button.HGR_approve", function () {
-                approveUser($(this));
-            })
-            .on("click", "button.HGR_approveAll", function () {
-                approveAll($(this));
-            })
-    }
-
     // Main Function
     function approveUser(btn) {
         if(isApiKeyValid) {
@@ -174,9 +79,154 @@ function startHGRender() {
             message: config.errors.INVALID_API_KEY
         })
     }
-    function isValidPage() {
+    function setApiKeyValidity(isValid) {
+        isApiKeyValid = !!isValid
+    }
+}
+$(document).ready(function () {
+    initiateHGRendering();
+})
+// const keys = {37: 1, 38: 1, 39: 1, 40: 1};
+// function preventDefault(e) {
+//     e.preventDefault();
+// }
+// function preventDefaultForScrollKeys(e) {
+//     if (keys[e.keyCode]) {
+//         preventDefault(e);
+//         return false;
+//     }
+// }
+// let supportsPassive = false;
+// try {
+//     window.addEventListener("test", null, Object.defineProperty({}, 'passive', {
+//         get: function () { supportsPassive = true; }
+//     }));
+// } catch(e) {}
+//
+// var wheelOpt = supportsPassive ? { passive: false } : false;
+// var wheelEvent = 'onwheel' in document.createElement('div') ? 'wheel' : 'mousewheel';
+// function disableScroll() {
+//     window.addEventListener('DOMMouseScroll', preventDefault, false); // older FF
+//     window.addEventListener(wheelEvent, preventDefault, wheelOpt); // modern desktop
+//     window.addEventListener('touchmove', preventDefault, wheelOpt); // mobile
+//     window.addEventListener('keydown', preventDefaultForScrollKeys, false);
+// }
+// function enableScroll() {
+//     window.removeEventListener('DOMMouseScroll', preventDefault, false);
+//     window.removeEventListener(wheelEvent, preventDefault, wheelOpt);
+//     window.removeEventListener('touchmove', preventDefault, wheelOpt);
+//     window.removeEventListener('keydown', preventDefaultForScrollKeys, false);
+// }
+// disableScroll();
+
+// $('body').prepend('<div class="modal is-active" id="HGModal"><div class="modal-background"></div></div>')
+function initiateHGRendering() {
+    const CR = chrome.runtime,
+        CS = chrome.storage;
+
+    let isLoggedIn = false
+    setInterval(keepFrameHot, 1200)
+
+    // Main
+    function keepFrameHot() {
+        if(isValidPage(window.location.href)) {
+            if(!$('#HGR_Container').length) renderHG();
+            validateUser();
+        }
+    }
+    function renderHG() {
+        let HGR_Container = `<div id="HGR_Container" class="ue3kfks5 pw54ja7n dhix69tm wkznzc2l l82x9zwi uo3d90p7 cwj9ozl2 sjgh65i0">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-title oo9gr5id is-centered">${config.company.productName}</div>
+                </div>
+                <div class="card-content">
+                    <div class="columns is-mobile">
+                        <div class="column has-text-centered">
+                            <figure class="image is-128x128" style="margin: auto">
+                                <img src="${config.company.publicAssets.logoURL}" alt="${config.company.name} Logo">
+                            </figure>
+                            <div class="hg-title oo9gr5id">${config.company.name}</div>
+                            <div class="hg-subtitle oo9gr5id">${config.company.tagline}</div>
+                        </div>
+                        <div class="column mt-5">
+                            <div class="mb-2 oo9gr5id jagab5yi">Logged In as: <code class="b3i9ofy5" id="userID">nobody</code></div>
+                            <div id="HGDash" class="mt-1" style="display: none">
+                                <div class="columns is-mobile">
+                                    <div class="column">
+                                        <div class="oo9gr5id jagab5yi">Select FB Group:</div>
+                                    </div>
+                                    <div class="column is-three-fifths">
+                                        <div class="select tdjehn4e">
+                                            <select class="oo9gr5id">
+                                                <option>Helloware Dummy</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="columns is-mobile">
+                                    <div class="column">
+                                        <button id="redirectToDashboardButton" class="button b3i9ofy5 oo9gr5id">DashBoard</button>
+                                    </div>
+                                    <div class="column">
+                                        <button id="logOutButton" class="button b3i9ofy5 oo9gr5id">Log Out</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="columns is-mobile" id="HGMessage">
+                                <div class="column">
+                                    <div class="oo9gr5id jagab5yi">
+                                        <code class="b3i9ofy5" style="color: red; font-size: 1rem; font-weight: 600;">you need to login to use the tool.</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        let groupRequestsContainer = $('div[role="main"] > div > div > div > div');
+        if(groupRequestsContainer.length > 0) {
+            if(groupRequestsContainer.find('#HGR_Container').length < 1) {
+                groupRequestsContainer.first().prepend(HGR_Container);
+            }
+        }
+        $('div[aria-label="Approve"]').each(function () {
+            if ($(this).prev(".HGR_approve").length < 1) {
+                $(this).before(`<button style="display: flex;font-size: 15px;" class="HGR_btn HGR_approve oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve </button>`);
+                // $(this).hide();
+                $(this).remove();
+            }
+        });
+        let approveAll = $('div[aria-label="Approve All"]');
+        if (approveAll.length > 0) {
+            if (approveAll.prev(".HGR_approveAll").length < 1) {
+                approveAll.before(`<button style="display: flex;font-size: 15px;" class="HGR_approveAll oajrlxb2 s1i5eluu gcieejh5 bn081pho humdl8nn izx4hr6d rq0escxv nhd2j8a9 j83agx80 p7hjln8o kvgmc6g5 cxmmr5t8 oygrvhab hcukyx3x jb3vyjys tkv8g59h qt6c0cv9 fl8dtwsd i1ao9s8h esuyzwwr f1sip0of lzcic4wl l9j0dhe7 abiwlrkh p8dawk7l beltcj47 p86d2i9g aot14ch1 kzx2olss cbu4d94t taijpn5t ni8dbmo4 stjgntxs k4urcfbm tv7at329"> Approve All</button>`);
+            }
+            // approveAll.hide()
+            approveAll.remove()
+        }
+
+        $('#redirectToDashboardButton').off().on('click', function () {
+            sendMessage("redirect", {target: 'dashboard'}).then(r => console.log(`HelloWare API Status: ${r.status}`))
+        })
+        $('#logOutButton').off().on('click', function() {
+            sendMessage("logOut", {method: "purge"}).then(r => console.log(`HelloWare API Status: ${r.status}`))
+        })
+        $("body").off()
+            .on("click", "button.HGR_approve", function () {
+                approveUser($(this));
+            })
+            .on("click", "button.HGR_approveAll", function () {
+                approveAll($(this));
+            })
+    }
+
+    // Helpers
+    function isValidPage(page) {
         const regex = /^(?:https?:\/\/www\.)facebook.com\/groups\/([\w.]*)\/(?:member-requests|requests)(?:\/?\?{0}|\/?\?.*)$/;
-        return regex.test(window.location.href)
+        return regex.test(page)
     }
     function notify (type, options) {
         if(!["info", "success", "warning", "error", "show"].includes(type)) return;
@@ -188,25 +238,6 @@ function startHGRender() {
             position: "topRight",
             displayMode: 2
         });
-    }
-    function setApiKeyValidity(isValid) {
-        isApiKeyValid = !!isValid
-    }
-    function setUser(user) {
-        if(!!user) {
-            innerHTML = '<div>Logged In as: '+user.email+'</div>'
-            if(user.groups.length > 0) {
-                user.groups.forEach(group => {
-                    $('#HG_GroupSelector').html(`<option value="${group.Id}">${group.name}</option>`)
-                })
-            }
-            init();
-        } else innerHTML = '<div style="color: red; margin: auto">You need to login to use the tool</div>'
-        $('#HG_wrapper').html(innerHTML)
-        setApiKeyValidity(!!user.isApiKeyValid)
-    }
-    function validateUser() {
-        CR.sendMessage({action: "validateUser"}, response => setUser(response.user));
     }
     function sendMessage(action = "", params = {}) {
         return new Promise((resolve, reject) => {
@@ -236,40 +267,24 @@ function startHGRender() {
             })
         })
     }
-}
-$(document).ready(function () {
-    startHGRender();
-})
-const keys = {37: 1, 38: 1, 39: 1, 40: 1};
-function preventDefault(e) {
-    e.preventDefault();
-}
-function preventDefaultForScrollKeys(e) {
-    if (keys[e.keyCode]) {
-        preventDefault(e);
-        return false;
+    function setUser(user) {
+        if(!!user) {
+            $('#userID').text(user.email)
+            $('#HGDash').show();
+            $('#HGMessage').hide();
+            // if(user.groups.length > 0) {
+            //     user.groups.forEach(group => {
+            //         $('#HG_GroupSelector').html(`<option value="${group.Id}">${group.name}</option>`)
+            //     })
+            // }
+        } else {
+            $('#userID').text('nobody');
+            $('#HGDash').hide();
+            $('#HGMessage').show();
+        }
+    }
+    function validateUser() {
+        sendMessage("validateUser")
+            .then(response => setUser(response.user))
     }
 }
-let supportsPassive = false;
-try {
-    window.addEventListener("test", null, Object.defineProperty({}, 'passive', {
-        get: function () { supportsPassive = true; }
-    }));
-} catch(e) {}
-
-var wheelOpt = supportsPassive ? { passive: false } : false;
-var wheelEvent = 'onwheel' in document.createElement('div') ? 'wheel' : 'mousewheel';
-function disableScroll() {
-    window.addEventListener('DOMMouseScroll', preventDefault, false); // older FF
-    window.addEventListener(wheelEvent, preventDefault, wheelOpt); // modern desktop
-    window.addEventListener('touchmove', preventDefault, wheelOpt); // mobile
-    window.addEventListener('keydown', preventDefaultForScrollKeys, false);
-}
-function enableScroll() {
-    window.removeEventListener('DOMMouseScroll', preventDefault, false);
-    window.removeEventListener(wheelEvent, preventDefault, wheelOpt);
-    window.removeEventListener('touchmove', preventDefault, wheelOpt);
-    window.removeEventListener('keydown', preventDefaultForScrollKeys, false);
-}
-disableScroll();
-$('body').prepend('<div class="modal is-active" id="HGModal"><div class="modal-background"></div></div>')

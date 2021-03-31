@@ -36,6 +36,12 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
             chrome.tabs.create({ url: getPageFromSlag(request.params.target) }, sendResponse({status: "OK"}));
             break;
 
+        case "logOut":
+            if(firebase.auth().currentUser) {
+                firebase.auth().signOut().then(sendResponse({status: "OK"}))
+            }
+            break;
+
         case "validateUser":
             let user = firebase.auth().currentUser
             if(!!user) {
