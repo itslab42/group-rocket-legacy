@@ -16,7 +16,7 @@
                         <label :class="$style['label']">
                             <span>FB Group Name</span>
                             <div :class="$style['control']">
-                                <input :class="$style['input']" v-model="group.name">
+                                <input :class="$style['input']" v-model="group.name" readonly>
                             </div>
                         </label>
                     </div>
@@ -43,13 +43,13 @@
                         </label>
                     </div>
                 </div>
-                <div :class="$style['column']">
+                <div v-if="false" :class="$style['column']">
                     <div :class="$style['field']">
                         <label :class="$style['label']">
-                            Group rules acceptance required? <span :class="$style['has-text-danger-dark']">*</span>
+                            Email Required? <span :class="$style['has-text-danger-dark']">*</span>
                             <div :class="$style['control']">
                                 <div :class="$style['select']" style="width: 100%">
-                                    <select v-model="group.settings.groupRules">
+                                    <select>
                                         <option value="">Select a Option</option>
                                         <option value="true">Yes</option>
                                         <option value="false">No</option>
@@ -60,7 +60,7 @@
                     </div>
                 </div>
             </div>
-            <div :class="$style['columns']">
+            <div v-if="false" :class="$style['columns']">
                 <div :class="$style['column']">
                     <div :class="$style['field']">
                         <label :class="$style['label']">
@@ -139,7 +139,7 @@
         <div :class="$style['py-2']">
             <div :class="$style['columns']">
                 <div :class="$style['column']">
-                    <a :href="group.URL" target="_blank" :class="[$style['button'], $style['is-link'], $style['is-small']]" style="margin-left: auto">Visit FB Group</a>
+                    <a :href="`${group.URL}/member-requests`" target="_blank" :class="[$style['button'], $style['is-link'], $style['is-small']]" style="margin-left: auto">Visit FB Group</a>
                 </div>
                 <div :class="[$style['column'], $style['has-text-right']]">
                     <button type="submit" :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="validateForm">Save</button>
@@ -170,14 +170,14 @@ export default {
             isLoading: false,
             totalQuestions: 3,
             defaultFields: [
+                {name: "email"},
                 {name: "phone"},
                 {name: "address1"},
-                {name: "city"},
-                {name: "state"},
                 {name: "postalCode"},
                 {name: "website"},
                 {name: "source"}
-            ]
+            ],
+            QAFields: this.group.settings.questions.map(each => each.name)
         }
     },
     computed: {
@@ -202,24 +202,28 @@ export default {
             }
         },
         validateForm: function () {
-            this.isLoading = true
-            this.group.settings.questions.forEach(each => {
-                if(!["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name)) {
-                    let fieldElem = this.fields.filter(e => e.name === each.name);
-                    console.log(fieldElem)
-                    each._id = fieldElem[0].id ? fieldElem[0].id : ""
-                }
-            })
-            this.database.child('groups').child(this.group.id).set(this.group)
-                .then(() => this.isLoading = false)
-                .then(() => this.$root.$emit('notify', "success", {
-                    title: "Success",
-                    message: "Group settings have been updated successfully."
-                }))
+            if(this.QAFields.includes("email") || this.QAFields.includes("phone")) {
+                this.isLoading = true
+                this.group.settings.questions.forEach(each => {
+                    if(!["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name) && each.name !== "") {
+                        let fieldElem = this.fields.filter(e => e.name === each.name);
+                        console.log(fieldElem)
+                        each._id = fieldElem[0].id ? fieldElem[0].id : ""
+                    } else each._id = ""
+                })
+                this.database.child('groups').child(this.group.id).set(this.group)
+                    .then(() => this.isLoading = false)
+                    .then(() => this.$root.$emit('notify', "success", {
+                        title: "Success",
+                        message: "Group settings have been updated successfully."
+                    }))
+            } else {
+                this.$root.$emit("notify", "error", {
+                    title: "Error",
+                    message: "Either Email or Phone to create contacts in CRM."
+                })
+            }
         }
-    },
-    mounted() {
-        console.log(this.fields)
     }
 }
 </script>

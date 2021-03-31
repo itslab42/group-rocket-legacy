@@ -15,6 +15,7 @@ module.exports = {
     INVALID_OAUTH_TOKEN : "Invalid OAuth Token. Please try again!",
     INVALID_PASSWORD    : "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
     NO_API_KEY_FOUND    : "No Api Key found. Please update your Api Key!",
+    No_GROUPS_FOUND     : "No Groups Found. Add a group in dashboard!",
     UNKNOWN_ERROR       : "Something Went Wrong. Please try again!",
     USER_DISABLED       : "Oops! Your account has been disabled by the administrator. Please contact support",
     USER_NOT_FOUND      : "User not found.",

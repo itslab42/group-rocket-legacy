@@ -99,7 +99,7 @@ function initiateHGRendering() {
                 approveUser($(this));
             })
             .on("click", "button.HGR_approveAll", function () {
-                approveAll($(this));
+                approveAllUsers($(this));
             })
     }
 
@@ -108,10 +108,12 @@ function initiateHGRendering() {
         isApiKeyValid()
             .then(response => {
                 if(response) {
-                    btn.prop('disabled', true);
-                    let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
-                    let data = scrapData(wrapper);
-                    saveDataToChromeStorage(data);
+                    if(hasGroups()) {
+                        btn.prop('disabled', true);
+                        let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
+                        let data = scrapData(wrapper);
+                        saveDataToChromeStorage(data);
+                    } else noGroupError()
                 } else apiKeyError()
             })
             .catch(error => {
@@ -121,7 +123,7 @@ function initiateHGRendering() {
                 })
             })
     }
-    function approveAll(btn) {
+    function approveAllUsers(btn) {
         isApiKeyValid()
             .then(response => {
                 if(response) {
@@ -142,6 +144,7 @@ function initiateHGRendering() {
                     title: "Error",
                     message: config.errors.UNKNOWN_ERROR
                 })
+                console.log(error)
             })
     }
     function saveDataToChromeStorage(data) {
@@ -159,7 +162,7 @@ function initiateHGRendering() {
         })
     }
     function scrapData(wrapper) {
-        const nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
+        let nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
             applicantName = nameWrapper.text(),
             fullName = applicantName.split(' '),
             firstName = fullName[0],
@@ -168,7 +171,17 @@ function initiateHGRendering() {
             applicantAnswers = [],
             FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
             FBGroupID = $('#HG_GroupSelector').val(),
-            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com"
+            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com",
+            address = [];
+            wrapper.find('.orn4t191').children().each(function() {
+                let text = $(this).text();
+                if(text.includes('Lives in ')) {
+                    let foo = text.replace('Lives in ', '')
+                    address = foo.split(',');
+                }
+            });
+            let city = !!address[0] ? address[0].trim() : null,
+            state = !!address[1] ? address[1].trim() : null
 
         wrapper.find("ul li").each(function () {
             applicantAnswers.push({
@@ -188,7 +201,7 @@ function initiateHGRendering() {
         //         answers: applicantAnswers
         //     }
         // }
-        return {applicantName, username, firstName, lastName, validationEmail, FBGroupName, applicantAnswers, FBGroupID}
+        return {applicantName, username, firstName, lastName, validationEmail, FBGroupName, applicantAnswers, FBGroupID, city, state}
     }
 
     // Helpers
@@ -198,8 +211,17 @@ function initiateHGRendering() {
             message: config.errors.INVALID_API_KEY
         })
     }
+    function noGroupError() {
+        notify("error", {
+            title: "Error",
+            message: config.errors.No_GROUPS_FOUND
+        })
+    }
     function isApiKeyValid() {
-        return sendMessage('validateApiKey').then(response => response.isApiKeyValid)
+        return sendMessage('validateApiKey').then(response => response.isApiKeyValid);
+    }
+    function hasGroups() {
+        return $('#HG_GroupSelector').val() !== "No Group Found!"
     }
     function isValidPage(page) {
         const regex = /^(?:https?:\/\/www\.)facebook.com\/groups\/([\w.]*)\/(?:member-requests|requests)(?:\/?\?{0}|\/?\?.*)$/;

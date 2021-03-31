@@ -88,20 +88,26 @@ export default {
 
             if(APIRegex.exec(this.apiKey) !== null) {
                 axios({
-                    method: "get",
-                    url: "https://rest.gohighlevel.com/v1/contacts/?limit=1",
-                    headers: {'Authorization': `Bearer ${this.apiKey}`}
+                    method: "post",
+                    url: "https://rest.gohighlevel.com/v1/custom-fields/",
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${this.apiKey}`
+                    },
+                    data: JSON.stringify({name: 'FB Group Name', dataType: "TEXT"})
                 }).then(async (response) => {
-                    if(!response) return;
-                    await this.user.databaseRef.child('apiKey').set(this.apiKey)
-                        .then(() => {
-                            this.user.apiKey = this.apiKey
-                            this.$root.$emit('notify', "success", {
-                                title: "Success",
-                                message: config.messages.API_KEY_UPDATED,
-                                onClosing: function () {window.location.reload()}
-                            });
-                        })
+                    if(!response && !response.data) return;
+                    await this.user.databaseRef.set({
+                        apiKey: this.apiKey,
+                        CFGNID: response.data.id
+                    }).then(() => {
+                        this.user.apiKey = this.apiKey
+                        this.$root.$emit('notify', "success", {
+                            title: "Success",
+                            message: config.messages.API_KEY_UPDATED,
+                            onClosing: function () {window.location.reload()}
+                        });
+                    })
                 }).catch(error => {
                     if(config.isDebugMode) console.log(error)
                     if(error.response) {

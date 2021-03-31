@@ -9,7 +9,8 @@ let isApiKeyValid = false,
     isXHRInProgress = false,
     apiKey = "",
     settings = {},
-    groups = []
+    groups = [],
+    CFGNID = "foo"
 
     window.onload = function() {
     // Listen for auth state changes.
@@ -69,6 +70,7 @@ function checkApiKeyValidity() {
                 isApiKeyValid = !!(data.apiKey)
                 apiKey = data.apiKey
                 settings = data.groups
+                CFGNID = data.CFGNID
                 groups = Object.values(data.groups).map(group => {
                     return {
                         Id: group.id,
@@ -90,13 +92,14 @@ function checkPendingContacts() {
                 let promises = [];
                 data.HelloWarePendingContacts.forEach(each => {
                     let formData = {
+                        email: each.validationEmail,
                         name: each.applicantName,
                         firstName: each.firstName,
                         lastName: each.lastName,
-                        email: each.validationEmail,
                         customField: {}
                     }
                     let groupSettings = settings[each.FBGroupID].settings
+                    formData.customField[CFGNID] = each.FBGroupName;
                     groupSettings.questions.forEach((question, index) => {
                         if(!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer: null
                         else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null
@@ -115,13 +118,14 @@ function checkPendingContacts() {
                     )
                 })
                 Promise.all(promises).then(response => {
-                    CS.local.get(["HelloWarePendingContacts"], finalContacts => {
-                        if(!!finalContacts.HelloWarePendingContacts) {
-                            let responseEmail = response.map(each => each.data.contact.email)
-                            let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
-                            CS.local.set({HelloWarePendingContacts: residualContacts})
-                        }
-                    })
+                    CS.local.set({HelloWarePendingContacts: null})
+                    // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
+                    //     if(!!finalContacts.HelloWarePendingContacts) {
+                    //         let responseEmail = response.map(each => each.data.contact.email)
+                    //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
+                    //         CS.local.set({HelloWarePendingContacts: residualContacts})
+                    //     }
+                    // })
                 }).then(() => isXHRInProgress = false);
             }
         })
