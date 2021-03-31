@@ -1,130 +1,10 @@
 import iziToast from "izitoast";
 import config from "@config";
 
-function startHGRender() {
-    // Main Function
-    function approveUser(btn) {
-        if(isApiKeyValid) {
-            btn.prop('disabled', true);
-            let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
-            let data = scrapData(wrapper);
-            saveDataToChromeStorage(data);
-        } else apiKeyError()
-    }
-    function approveAll(btn) {
-        if(!!isApiKeyValid) {
-            btn.prop('disabled', true);
-            const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
-                requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
-
-            let data = []
-            requestWrapper.children().each(function(e) {
-                let contact = scrapData($(this))
-                data.push(contact);
-            })
-            saveDataToChromeStorage(data);
-        } else apiKeyError()
-    }
-    function saveDataToChromeStorage(data) {
-        CS.local.get(["HelloWarePendingContacts"], contacts => {
-            let pendingContacts = []
-            if(!!contacts.HelloWarePendingContacts) {
-                pendingContacts = [...new Set(contacts.HelloWarePendingContacts.concat(data))];
-            } else pendingContacts = [...new Set(pendingContacts.concat(data))];
-            CS.local.set({HelloWarePendingContacts: pendingContacts}, () => {
-                notify("success", {
-                    title: "Success",
-                    message: "Your data has been collected. It will be synced soon."
-                })
-            })
-        })
-    }
-    function scrapData(wrapper) {
-        const nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
-            applicantName = nameWrapper.text(),
-            fullName = applicantName.split(' '),
-            firstName = fullName[0],
-            lastName = fullName[fullName.length - 1],
-            username = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
-            applicantAnswers = [],
-            FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
-            FBGroupID = $('#HG_GroupSelector').val(),
-            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com"
-
-        wrapper.find("ul li").each(function () {
-            applicantAnswers.push({
-                question: $(this).find("span").first().text(),
-                answer: $(this).find("div.aahdfvyu span").text(),
-            });
-        });
-
-        // return {
-        //     name: applicantName,
-        //     username: username,
-        //     email: validationEmail,
-        //     firstName: firstName,
-        //     lastName: lastName,
-        //     group: {
-        //         name: FBGroupName,
-        //         answers: applicantAnswers
-        //     }
-        // }
-        return {applicantName, username, firstName, lastName, validationEmail, FBGroupName, applicantAnswers, FBGroupID}
-    }
-
-    // Helpers
-    function apiKeyError() {
-        notify("error", {
-            title: "Error",
-            message: config.errors.INVALID_API_KEY
-        })
-    }
-    function setApiKeyValidity(isValid) {
-        isApiKeyValid = !!isValid
-    }
-}
-$(document).ready(function () {
-    initiateHGRendering();
-})
-// const keys = {37: 1, 38: 1, 39: 1, 40: 1};
-// function preventDefault(e) {
-//     e.preventDefault();
-// }
-// function preventDefaultForScrollKeys(e) {
-//     if (keys[e.keyCode]) {
-//         preventDefault(e);
-//         return false;
-//     }
-// }
-// let supportsPassive = false;
-// try {
-//     window.addEventListener("test", null, Object.defineProperty({}, 'passive', {
-//         get: function () { supportsPassive = true; }
-//     }));
-// } catch(e) {}
-//
-// var wheelOpt = supportsPassive ? { passive: false } : false;
-// var wheelEvent = 'onwheel' in document.createElement('div') ? 'wheel' : 'mousewheel';
-// function disableScroll() {
-//     window.addEventListener('DOMMouseScroll', preventDefault, false); // older FF
-//     window.addEventListener(wheelEvent, preventDefault, wheelOpt); // modern desktop
-//     window.addEventListener('touchmove', preventDefault, wheelOpt); // mobile
-//     window.addEventListener('keydown', preventDefaultForScrollKeys, false);
-// }
-// function enableScroll() {
-//     window.removeEventListener('DOMMouseScroll', preventDefault, false);
-//     window.removeEventListener(wheelEvent, preventDefault, wheelOpt);
-//     window.removeEventListener('touchmove', preventDefault, wheelOpt);
-//     window.removeEventListener('keydown', preventDefaultForScrollKeys, false);
-// }
-// disableScroll();
-
-// $('body').prepend('<div class="modal is-active" id="HGModal"><div class="modal-background"></div></div>')
 function initiateHGRendering() {
     const CR = chrome.runtime,
         CS = chrome.storage;
 
-    let isLoggedIn = false
     setInterval(keepFrameHot, 1200)
 
     // Main
@@ -158,8 +38,8 @@ function initiateHGRendering() {
                                     </div>
                                     <div class="column is-three-fifths">
                                         <div class="select tdjehn4e">
-                                            <select class="oo9gr5id">
-                                                <option>Helloware Dummy</option>
+                                            <select class="oo9gr5id" id="HG_GroupSelector">
+                                                <option>No Group Found!</option>
                                             </select>
                                         </div>
                                     </div>
@@ -223,7 +103,104 @@ function initiateHGRendering() {
             })
     }
 
+    // Main
+    function approveUser(btn) {
+        isApiKeyValid()
+            .then(response => {
+                if(response) {
+                    btn.prop('disabled', true);
+                    let wrapper = btn.closest('.a8nywdso.f10w8fjw.rz4wbd8a.pybr56ya');
+                    let data = scrapData(wrapper);
+                    saveDataToChromeStorage(data);
+                } else apiKeyError()
+            })
+            .catch(error => {
+                notify("error", {
+                    title: "Error",
+                    message: config.errors.UNKNOWN_ERROR
+                })
+            })
+    }
+    function approveAll(btn) {
+        isApiKeyValid()
+            .then(response => {
+                if(response) {
+                    btn.prop('disabled', true);
+                    const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+                        requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
+
+                    let data = []
+                    requestWrapper.children().each(function(e) {
+                        let contact = scrapData($(this))
+                        data.push(contact);
+                    })
+                    saveDataToChromeStorage(data);
+                } else apiKeyError()
+            })
+            .catch(error => {
+                notify("error", {
+                    title: "Error",
+                    message: config.errors.UNKNOWN_ERROR
+                })
+            })
+    }
+    function saveDataToChromeStorage(data) {
+        CS.local.get(["HelloWarePendingContacts"], contacts => {
+            let pendingContacts = []
+            if(!!contacts.HelloWarePendingContacts) {
+                pendingContacts = [...new Set(contacts.HelloWarePendingContacts.concat(data))];
+            } else pendingContacts = [...new Set(pendingContacts.concat(data))];
+            CS.local.set({HelloWarePendingContacts: pendingContacts}, () => {
+                notify("success", {
+                    title: "Success",
+                    message: "Your data has been collected. It will be synced soon."
+                })
+            })
+        })
+    }
+    function scrapData(wrapper) {
+        const nameWrapper = wrapper.find(".oajrlxb2.g5ia77u1.qu0x051f.esr5mh6w.e9989ue4.r7d6kgcz.rq0escxv.nhd2j8a9.nc684nl6.p7hjln8o.kvgmc6g5.cxmmr5t8.oygrvhab.hcukyx3x.jb3vyjys.rz4wbd8a.qt6c0cv9.a8nywdso.i1ao9s8h.esuyzwwr.f1sip0of.lzcic4wl.gmql0nx0.gpro0wi8.lrazzd5p"),
+            applicantName = nameWrapper.text(),
+            fullName = applicantName.split(' '),
+            firstName = fullName[0],
+            lastName = fullName[fullName.length - 1],
+            username = nameWrapper.attr('href').match(/https?\:\/\/(?:www\.)?facebook\.com\/(\d+|[A-Za-z0-9\.]+)\/?/)[1],
+            applicantAnswers = [],
+            FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
+            FBGroupID = $('#HG_GroupSelector').val(),
+            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com"
+
+        wrapper.find("ul li").each(function () {
+            applicantAnswers.push({
+                question: $(this).find("span").first().text(),
+                answer: $(this).find("div.aahdfvyu span").text(),
+            });
+        });
+
+        // return {
+        //     name: applicantName,
+        //     username: username,
+        //     email: validationEmail,
+        //     firstName: firstName,
+        //     lastName: lastName,
+        //     group: {
+        //         name: FBGroupName,
+        //         answers: applicantAnswers
+        //     }
+        // }
+        return {applicantName, username, firstName, lastName, validationEmail, FBGroupName, applicantAnswers, FBGroupID}
+    }
+
     // Helpers
+    function apiKeyError() {
+        notify("error", {
+            title: "Error",
+            message: config.errors.INVALID_API_KEY
+        })
+    }
+    function isApiKeyValid() {
+        return sendMessage('validateApiKey').then(response => response.isApiKeyValid)
+    }
     function isValidPage(page) {
         const regex = /^(?:https?:\/\/www\.)facebook.com\/groups\/([\w.]*)\/(?:member-requests|requests)(?:\/?\?{0}|\/?\?.*)$/;
         return regex.test(page)
@@ -272,15 +249,16 @@ function initiateHGRendering() {
             $('#userID').text(user.email)
             $('#HGDash').show();
             $('#HGMessage').hide();
-            // if(user.groups.length > 0) {
-            //     user.groups.forEach(group => {
-            //         $('#HG_GroupSelector').html(`<option value="${group.Id}">${group.name}</option>`)
-            //     })
-            // }
+            if(user.groups.length > 0) {
+                let options = '';
+                user.groups.forEach(group => options += `<option value="${group.Id}">${group.name}</option>`)
+                $('#HG_GroupSelector').html(options);
+            }
         } else {
             $('#userID').text('nobody');
             $('#HGDash').hide();
             $('#HGMessage').show();
+            $('#HG_GroupSelector').html('<option>No Group Found!</option>')
         }
     }
     function validateUser() {
@@ -288,3 +266,7 @@ function initiateHGRendering() {
             .then(response => setUser(response.user))
     }
 }
+
+$(document).ready(function () {
+    initiateHGRendering();
+})

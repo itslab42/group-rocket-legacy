@@ -18,6 +18,7 @@ let isApiKeyValid = false,
         if(!!user) {
             Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
             userData.isLoggedIn = !!user
+            checkApiKeyValidity();
         } else userData = config.userDefaults;
 
         // updating the storage
@@ -25,7 +26,6 @@ let isApiKeyValid = false,
             if(config.isDebugMode) console.log("Storage Updated!");
         })
     });
-    checkApiKeyValidity();
     setInterval(checkApiKeyValidity, 8e3)
     setInterval(checkPendingContacts, 2000);
 };
@@ -40,6 +40,10 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
             if(firebase.auth().currentUser) {
                 firebase.auth().signOut().then(sendResponse({status: "OK"}))
             }
+            break;
+
+        case "validateApiKey":
+            sendResponse({isApiKeyValid: isApiKeyValid})
             break;
 
         case "validateUser":
