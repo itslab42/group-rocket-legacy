@@ -1,38 +1,40 @@
 <template>
     <div :class="$style['container']">
         <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Create an Account</div>
-        <div :class="$style['field']">
-            <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
-        </div>
-        <div :class="$style['field']">
-            <label :class="$style['label']">
-                <span :class="$style['hg-label']">Email Address</span>
-                <div :class="$style['control']">
-                    <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
-                </div>
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
-            </label>
-        </div>
-        <div :class="$style['field']">
-            <label :class="$style['label']">
-                <span :class="$style['hg-label']">Password</span>
-                <div :class="$style['control']">
-                    <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
-                </div>
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
-            </label>
-        </div>
-        <div :class="$style['field']">
-            <div :class="$style['control']">
-                By filling this form, I agree to the <a :href="hellowareTermsURL" target="_blank">Terms</a> and <a :href="hellowarePrivacyPolicyURL" target="_blank">Privacy Policy</a> of Helloware Group
+        <form @submit="createUser">
+            <div :class="$style['field']">
+                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-        </div>
-        <div :class="$style['field']">
-            <div :class="$style['control']">
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="createUser">Create Account Now</button>
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Login</button>
+            <div :class="$style['field']">
+                <label :class="$style['label']">
+                    <span :class="$style['hg-label']">Email Address</span>
+                    <div :class="$style['control']">
+                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+                    </div>
+                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                </label>
             </div>
-        </div>
+            <div :class="$style['field']">
+                <label :class="$style['label']">
+                    <span :class="$style['hg-label']">Password</span>
+                    <div :class="$style['control']">
+                        <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
+                    </div>
+                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
+                </label>
+            </div>
+            <div :class="$style['field']">
+                <div :class="$style['control']">
+                    By filling this form, I agree to the <a :href="hellowareTermsURL" target="_blank">Terms</a> and <a :href="hellowarePrivacyPolicyURL" target="_blank">Privacy Policy</a> of Helloware Group
+                </div>
+            </div>
+            <div :class="$style['field']">
+                <div :class="$style['control']">
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="createUser">Create Account Now</button>
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Login</button>
+                </div>
+            </div>
+        </form>
     </div>
 </template>
 
@@ -54,7 +56,8 @@ export default {
         }
     },
     methods: {
-        createUser: function () {
+        createUser: function (e) {
+            e.preventDefault();
             if(this.validateForm(this.userCredentials)) {
                 this.isLoading = true
                 firebase.createUser(this.userCredentials)

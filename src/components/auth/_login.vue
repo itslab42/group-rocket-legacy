@@ -1,37 +1,39 @@
 <template>
     <div :class="$style['container']">
         <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Welcome Back!</div>
-        <div :class="$style['field']">
-            <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
-        </div>
-        <div :class="$style['field']">
-            <label :class="$style['label']">
-                <span :class="$style['hg-label']">Email Address</span>
-                <div :class="$style['control']">
-                    <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
-                </div>
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
-            </label>
-        </div>
-        <div :class="$style['field']">
-            <label :class="$style['label']">
-                <span :class="$style['hg-label']">Password</span>
-                <div :class="$style['control']">
-                    <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
-                </div>
-            </label>
-        </div>
-        <div :class="$style['field']">
-            <div :class="[$style['control'], $style['has-text-right']]">
-                <label :class="[$style['label'], $style['hg-label']]" style="cursor: pointer" @click="updateRoute('ResetPassword')">Forgot password</label>
+        <form @submit="loginUser">
+            <div :class="$style['field']">
+                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-        </div>
-        <div :class="$style['field']">
-            <div :class="$style['control']">
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="loginUser">Login Now</button>
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('SignUp')">Create Account</button>
+            <div :class="$style['field']">
+                <label :class="$style['label']">
+                    <span :class="$style['hg-label']">Email Address</span>
+                    <div :class="$style['control']">
+                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+                    </div>
+                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                </label>
             </div>
-        </div>
+            <div :class="$style['field']">
+                <label :class="$style['label']">
+                    <span :class="$style['hg-label']">Password</span>
+                    <div :class="$style['control']">
+                        <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
+                    </div>
+                </label>
+            </div>
+            <div :class="$style['field']">
+                <div :class="[$style['control'], $style['has-text-right']]">
+                    <label :class="[$style['label'], $style['hg-label']]" style="cursor: pointer" @click="updateRoute('ResetPassword')">Forgot password</label>
+                </div>
+            </div>
+            <div :class="$style['field']">
+                <div :class="$style['control']">
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="loginUser">Login Now</button>
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('SignUp')">Create Account</button>
+                </div>
+            </div>
+        </form>
     </div>
 </template>
 
@@ -60,7 +62,8 @@ export default {
             const regex = /[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g;
             return regex.test(email);
         },
-        loginUser: function() {
+        loginUser: function(e) {
+            e.preventDefault();
             if(this.validateForm(this.userCredentials)) {
                 this.isLoading = true
                 firebase.signIn(this.userCredentials)

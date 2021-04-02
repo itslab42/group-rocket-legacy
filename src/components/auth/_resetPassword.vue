@@ -1,25 +1,27 @@
 <template>
     <div :class="$style['container']">
         <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Reset Password</div>
-        <div :class="$style['field']">
-            <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
-        </div>
-        <div :class="$style['field']">
-            <label :class="$style['label']">
-                <span :class="$style['hg-label']">Email Address</span>
-                <div :class="$style['control']">
-                    <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
-                </div>
-                <div :class="[$style['help'], $style['is-danger']]" v-if="!isSuccess">{{ getErrorByCode("INVALID_EMAIL") }}</div>
-                <div :class="[$style['help'], $style['is-success']]" v-else>{{ successMessage }}</div>
-            </label>
-        </div>
-        <div :class="$style['field']">
-            <div :class="$style['control']">
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="resetPassword">Reset Password</button>
-                <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Go Back</button>
+        <form @submit="resetPassword">
+            <div :class="$style['field']">
+                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-        </div>
+            <div :class="$style['field']">
+                <label :class="$style['label']">
+                    <span :class="$style['hg-label']">Email Address</span>
+                    <div :class="$style['control']">
+                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+                    </div>
+                    <div :class="[$style['help'], $style['is-danger']]" v-if="!isSuccess">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                    <div :class="[$style['help'], $style['is-success']]" v-else>{{ successMessage }}</div>
+                </label>
+            </div>
+            <div :class="$style['field']">
+                <div :class="$style['control']">
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="resetPassword">Reset Password</button>
+                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Go Back</button>
+                </div>
+            </div>
+        </form>
     </div>
 </template>
 
@@ -49,7 +51,8 @@ export default {
             const regex = /[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g;
             return regex.test(email);
         },
-        resetPassword: function() {
+        resetPassword: function(e) {
+            e.preventDefault();
             if(this.validateForm(this.userCredentials)) {
                 this.isLoading = true
                 firebase.auth().sendPasswordResetEmail(this.userCredentials.email)
