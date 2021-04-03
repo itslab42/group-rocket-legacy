@@ -1,28 +1,28 @@
 <template>
-    <section :class="$style.section">
-        <div :class="$style.container">
-            <figure :class="[$style.image, $style['is-128x128'], $style['logo-wrapper']]">
+    <section class="section">
+        <div class="container">
+            <figure class="image is-128x128 logo-wrapper">
                 <img alt="HelloWare Logo" :src="require('@public/icons/logo.png')">
             </figure>
         </div>
-        <div :class="[$style.container, $style['has-text-centered']]" v-if="user.isLoggedIn">
+        <div class="container has-text-centered" v-if="user.isLoggedIn">
             <div v-if="user.emailVerified">
-                <div :class="[$style.title, $style['hg-title']]">{{ company.productName }}</div>
-                <div :class="[$style.subtitle, $style['hg-subtitle']]">{{ company.tagline }}</div>
-                <div :class="$style['is-size-6']">Logged In as: {{ user.email }}</div>
-                <div :class="[$style['columns'], $style['is-mobile'], $style['mt-2']]">
-                    <div :class="$style['column']"><button :class="[$style['button'], $style['is-link']]" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
-                    <div :class="$style['column']"><button :class="[$style['button'], $style['is-danger']]" @click="Logout" style="width: 100%">Logout</button></div>
+                <div class="title hg-title">{{ company.productName }}</div>
+                <div class="subtitle">{{ company.tagline }}</div>
+                <div class="is-size-6">Logged In as: {{ user.email }}</div>
+                <div class="columns is-mobile mt-2">
+                    <div class="column"><button class="button is-link" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
+                    <div class="column"><button class="button is-danger" @click="Logout" style="width: 100%">Logout</button></div>
                 </div>
             </div>
             <div v-else>
-                <div :class="[$style['title'], $style['hg-title']]">Please verify your email!</div>
-                <div :class="[$style['subtitle'], $style['hg-subtitle'], $style['has-text-left']]">
+                <div class="title hg-title">Please verify your email!</div>
+                <div class="subtitle hg-subtitle has-text-left">
                     <p>Thanks for signing up! A verification mail has been sent to your email address. Please check your inbox to verify your email.</p>
                     <p>Note: you have to close the popup and start the plugin again after you verify the email.</p>
-                    <p :class="$style['mt-3']" v-if="verificationEmailTimer > 0">Make sure you check the spam folder. You can also request resend the verification mail in {{ verificationEmailTimer }} seconds</p>
+                    <p class="mt-3" v-if="verificationEmailTimer > 0">Make sure you check the spam folder. You can also request resend the verification mail in {{ verificationEmailTimer }} seconds</p>
                 </div>
-                <button :class="[$style['button'], $style['is-link']]" @click="sendVerificationEmailToUser" :disabled="verificationEmailTimer > 0">Resend Verification Email</button>
+                <button class="button is-link" @click="sendVerificationEmailToUser" :disabled="verificationEmailTimer > 0">Resend Verification Email</button>
             </div>
         </div>
         <router-view v-else></router-view>
@@ -102,9 +102,9 @@ export default {
 }
 </script>
 
-<style lang="scss" module>
-@import "~bulma";
+<style lang="scss">
 @import "~bulma-fluent";
+
 /* Root */
 body {
     width: 24rem;
@@ -120,9 +120,7 @@ body {
     }
 }
 .subtitle {
-    &.hg-subtitle {
-        font-size: 0.8rem;
-    }
+    font-size: 0.8rem;
 }
 
 /* Logo */
@@ -138,6 +136,17 @@ body {
 .button {
     &.is-focused:not(:active), &:focus:not(:active) {
         box-shadow: none !important;
+    }
+}
+.hg- {
+    &subtitle {
+        font-size: 1.125rem
+    }
+    &label {
+        color: gray;
+    }
+    &input {
+        border-width: 0 0 2px;
     }
 }
 </style>

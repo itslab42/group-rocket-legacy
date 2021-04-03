@@ -1,24 +1,24 @@
 <template>
-    <div :class="$style['container']">
-        <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Reset Password</div>
+    <div class="container">
+        <div class="hg-subtitle subtitle has-text-centered">Reset Password</div>
         <form @submit="resetPassword">
-            <div :class="$style['field']">
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+            <div class="field">
+                <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-            <div :class="$style['field']">
-                <label :class="$style['label']">
-                    <span :class="$style['hg-label']">Email Address</span>
-                    <div :class="$style['control']">
-                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+            <div class="field">
+                <label class="label">
+                    <span class="hg-label">Email Address</span>
+                    <div class="control">
+                        <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
                     </div>
-                    <div :class="[$style['help'], $style['is-danger']]" v-if="!isSuccess">{{ getErrorByCode("INVALID_EMAIL") }}</div>
-                    <div :class="[$style['help'], $style['is-success']]" v-else>{{ successMessage }}</div>
+                    <div class="help is-danger" v-if="!isSuccess">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                    <div class="help success" v-else>{{ successMessage }}</div>
                 </label>
             </div>
-            <div :class="$style['field']">
-                <div :class="$style['control']">
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="resetPassword">Reset Password</button>
-                    <router-link to="/" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Go Back</router-link>
+            <div class="field">
+                <div class="control">
+                    <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="resetPassword">Reset Password</button>
+                    <router-link to="/" class="button is-link is-small is-outlined ml-2">Go Back</router-link>
                 </div>
             </div>
         </form>
@@ -79,24 +79,3 @@ export default {
     }
 }
 </script>
-
-<style lang="scss" module>
-@import "~bulma";
-@import "~bulma-fluent";
-.button, .input {
-    &.is-focused, &:focus {
-        box-shadow: none !important;
-    }
-}
-.hg- {
-    &subtitle {
-        font-size: 1.125rem
-    }
-    &label {
-        color: gray;
-    }
-    &input {
-        border-width: 0 0 2px;
-    }
-}
-</style>

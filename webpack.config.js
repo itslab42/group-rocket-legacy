@@ -2,17 +2,13 @@ const path = require('path'),
     HtmlWebpackPlugin = require('html-webpack-plugin'),
     CopyWebpackPlugin = require('copy-webpack-plugin'),
     MiniCssExtractPlugin = require("mini-css-extract-plugin"),
-    OptimizeCssAssetsPlugin = require("optimize-css-assets-webpack-plugin"),
     TerserPlugin = require("terser-webpack-plugin"),
     { VueLoaderPlugin } = require('vue-loader'),
     { CleanWebpackPlugin } = require('clean-webpack-plugin');
 
-
-
 // eslint-disable-next-line
 function configGenerator(env) {
     const isDevMode = (env.mode === 'dev'),
-        cssLocalIdentName = isDevMode ? '[local]' : '[hash:base64:8]',
         filesLocalIdentName = isDevMode ? '[name].[ext]' : '[contenthash:8].[ext]';
 
     return {
@@ -46,15 +42,7 @@ function configGenerator(env) {
                     test: /\.s[ac]ss$/,
                     use: [
                         MiniCssExtractPlugin.loader,
-                        {
-                            loader: 'css-loader',
-                            options: {
-                                modules: {
-                                    compileType: "module",
-                                    localIdentName: cssLocalIdentName
-                                },
-                            }
-                        },
+                        'css-loader',
                         'sass-loader'
                     ]
                 },
@@ -93,7 +81,6 @@ function configGenerator(env) {
             new MiniCssExtractPlugin({
                 filename: 'css/[name].css',
             }),
-            // new OptimizeCssAssetsPlugin(),
             new VueLoaderPlugin(),
             new CleanWebpackPlugin(),
             new CopyWebpackPlugin({
@@ -142,8 +129,8 @@ function configGenerator(env) {
             extensions: ['.js', '.vue'],
             alias: {
                 '@': path.resolve(__dirname, "src"),
-                '@config': path.resolve(__dirname, "src", "config"),
                 '@public': path.resolve(__dirname, "public"),
+                '@config': path.resolve(__dirname, "src", "config"),
                 '@services': path.resolve(__dirname, "src", "services"),
             }
         }

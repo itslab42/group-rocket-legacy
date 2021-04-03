@@ -1,11 +1,11 @@
 import Vue from 'vue';
-import Popup from './popup';
-import store from '../store';
-import router from '../routes/popup';
+import store from './store';
+import router from './router';
+import App from './components/App';
 
 new Vue({ // eslint-disable-line
     el: '#app',
     store,
     router,
-    render: h => h(Popup)
+    render: h => h(App)
 });

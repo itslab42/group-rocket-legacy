@@ -1,37 +1,37 @@
 <template>
-    <div :class="$style['container']">
-        <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Create an Account</div>
+    <div class="container">
+        <div class="hg-subtitle subtitle has-text-centered">Create an Account</div>
         <form @submit="createUser">
-            <div :class="$style['field']">
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+            <div class="field">
+                <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-            <div :class="$style['field']">
-                <label :class="$style['label']">
-                    <span :class="$style['hg-label']">Email Address</span>
-                    <div :class="$style['control']">
-                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+            <div class="field">
+                <label class="label">
+                    <span class="hg-label">Email Address</span>
+                    <div class="control">
+                        <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
                     </div>
-                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                    <div class="help is-danger">{{ getErrorByCode("INVALID_EMAIL") }}</div>
                 </label>
             </div>
-            <div :class="$style['field']">
-                <label :class="$style['label']">
-                    <span :class="$style['hg-label']">Password</span>
-                    <div :class="$style['control']">
-                        <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
+            <div class="field">
+                <label class="label">
+                    <span class="hg-label">Password</span>
+                    <div class="control">
+                        <input class="input hg-input" type="password" placeholder="**********" v-model="userCredentials.password">
                     </div>
-                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
+                    <div class="help is-danger">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
                 </label>
             </div>
-            <div :class="$style['field']">
-                <div :class="$style['control']">
+            <div class="field">
+                <div class="control">
                     By filling this form, I agree to the <a :href="hellowareTermsURL" target="_blank">Terms</a> and <a :href="hellowarePrivacyPolicyURL" target="_blank">Privacy Policy</a> of Helloware Group
                 </div>
             </div>
-            <div :class="$style['field']">
-                <div :class="$style['control']">
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="createUser">Create Account Now</button>
-                    <router-link to="/" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Login</router-link>
+            <div class="field">
+                <div class="control">
+                    <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="createUser">SignUp Now</button>
+                    <router-link to="/" class="button is-link is-small is-outlined ml-2">Login</router-link>
                 </div>
             </div>
         </form>
@@ -97,24 +97,3 @@ export default {
     }
 }
 </script>
-
-<style lang="scss"  module>
-@import "~bulma";
-@import "~bulma-fluent";
-.button, .input {
-    &.is-focused, &:focus {
-        box-shadow: none !important;
-    }
-}
-.hg- {
-    &subtitle {
-        font-size: 1.125rem
-    }
-    &label {
-        color: gray;
-    }
-    &input {
-        border-width: 0 0 2px;
-    }
-}
-</style>

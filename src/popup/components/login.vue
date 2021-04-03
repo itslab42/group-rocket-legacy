@@ -1,36 +1,36 @@
 <template>
-    <div :class="$style['container']">
-        <div :class="[$style['hg-subtitle'], $style['subtitle'], $style['has-text-centered']]">Welcome Back!</div>
+    <div class="container">
+        <div class="hg-subtitle subtitle has-text-centered">Welcome Back!</div>
         <form @submit="loginUser">
-            <div :class="$style['field']">
-                <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+            <div class="field">
+                <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
             </div>
-            <div :class="$style['field']">
-                <label :class="$style['label']">
-                    <span :class="$style['hg-label']">Email Address</span>
-                    <div :class="$style['control']">
-                        <input :class="[$style['input'], $style['hg-input']]" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+            <div class="field">
+                <label class="label">
+                    <span class="hg-label">Email Address</span>
+                    <div class="control">
+                        <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
                     </div>
-                    <div :class="[$style['help'], $style['is-danger']]">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                    <div class="help is-danger">{{ getErrorByCode("INVALID_EMAIL") }}</div>
                 </label>
             </div>
-            <div :class="$style['field']">
-                <label :class="$style['label']">
-                    <span :class="$style['hg-label']">Password</span>
-                    <div :class="$style['control']">
-                        <input :class="[$style['input'], $style['hg-input']]" type="password" placeholder="**********" v-model="userCredentials.password">
+            <div class="field">
+                <label class="label">
+                    <span class="hg-label">Password</span>
+                    <div class="control">
+                        <input class="input hg-input" type="password" placeholder="**********" v-model="userCredentials.password">
                     </div>
                 </label>
             </div>
-            <div :class="$style['field']">
-                <div :class="[$style['control'], $style['has-text-right']]">
-                    <router-link :class="[$style['label'], $style['hg-label']]" to="/resetPassword">Forgot password</router-link>
+            <div class="field">
+                <div class="control has-text-right">
+                    <router-link class="label hg-label" to="/resetPassword">Forgot password</router-link>
                 </div>
             </div>
-            <div :class="$style['field']">
-                <div :class="$style['control']">
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="loginUser">Login Now</button>
-                    <router-link to="/signup" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Create Account</router-link>
+            <div class="field">
+                <div class="control">
+                    <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="loginUser">Login Now</button>
+                    <router-link to="/signup" class="button is-link is-small is-outlined ml-2">Create Account</router-link>
                 </div>
             </div>
         </form>
@@ -91,24 +91,3 @@ export default {
     }
 }
 </script>
-
-<style lang="scss"  module>
-@import "~bulma";
-@import "~bulma-fluent";
-.button, .input {
-    &.is-focused, &:focus {
-        box-shadow: none !important;
-    }
-}
-.hg- {
-    &subtitle {
-        font-size: 1.125rem
-    }
-    &label {
-        color: gray;
-    }
-    &input {
-        border-width: 0 0 2px;
-    }
-}
-</style>
