@@ -132,6 +132,7 @@ function configGenerator(env) {
                 '@public': path.resolve(__dirname, "public"),
                 '@config': path.resolve(__dirname, "src", "config"),
                 '@services': path.resolve(__dirname, "src", "services"),
+                '@utils': path.resolve(__dirname, "src", "utils"),
             }
         }
     };
