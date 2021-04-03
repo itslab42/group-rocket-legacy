@@ -92,7 +92,6 @@ function checkPendingContacts() {
                 let promises = [];
                 data.HelloWarePendingContacts.forEach(each => {
                     let formData = {
-                        email: each.validationEmail,
                         name: each.applicantName,
                         firstName: each.firstName,
                         lastName: each.lastName,

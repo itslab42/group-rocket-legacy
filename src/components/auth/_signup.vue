@@ -31,7 +31,7 @@
             <div :class="$style['field']">
                 <div :class="$style['control']">
                     <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="createUser">Create Account Now</button>
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Login</button>
+                    <router-link to="/" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Login</router-link>
                 </div>
             </div>
         </form>
@@ -87,9 +87,6 @@ export default {
         },
         isPasswordValid: function(password) {
             return (/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/g).test(password)
-        },
-        updateRoute: function (route){
-            this.$emit("updateRoute", route)
         },
         validateForm: function(userCredentials) {
             this.errors = [];

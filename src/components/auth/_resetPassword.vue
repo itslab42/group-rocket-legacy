@@ -18,7 +18,7 @@
             <div :class="$style['field']">
                 <div :class="$style['control']">
                     <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="resetPassword">Reset Password</button>
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('LogIn')">Go Back</button>
+                    <router-link to="/" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Go Back</router-link>
                 </div>
             </div>
         </form>
@@ -70,9 +70,6 @@ export default {
                     })
                     .finally(() => this.isLoading = false)
             }
-        },
-        updateRoute: function () {
-            this.$emit('updateRoute', "LogIn")
         },
         validateForm: function(userCredentials) {
             this.errors = [];

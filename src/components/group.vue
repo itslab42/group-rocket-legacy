@@ -202,6 +202,7 @@ export default {
             }
         },
         validateForm: function () {
+            console.log(this.QAFields)
             if(this.QAFields.includes("email") || this.QAFields.includes("phone")) {
                 this.isLoading = true
                 this.group.settings.questions.forEach(each => {

@@ -24,13 +24,13 @@
             </div>
             <div :class="$style['field']">
                 <div :class="[$style['control'], $style['has-text-right']]">
-                    <label :class="[$style['label'], $style['hg-label']]" style="cursor: pointer" @click="updateRoute('ResetPassword')">Forgot password</label>
+                    <router-link :class="[$style['label'], $style['hg-label']]" to="/resetPassword">Forgot password</router-link>
                 </div>
             </div>
             <div :class="$style['field']">
                 <div :class="$style['control']">
                     <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: isLoading}]" @click="loginUser">Login Now</button>
-                    <button :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]" @click="updateRoute('SignUp')">Create Account</button>
+                    <router-link to="/signup" :class="[$style['button'], $style['is-link'], $style['is-small'], $style['is-outlined'], $style['ml-2']]">Create Account</router-link>
                 </div>
             </div>
         </form>

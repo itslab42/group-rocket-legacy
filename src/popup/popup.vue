@@ -25,14 +25,13 @@
                 <button :class="[$style['button'], $style['is-link']]" @click="sendVerificationEmailToUser" :disabled="verificationEmailTimer > 0">Resend Verification Email</button>
             </div>
         </div>
-        <auth v-else></auth>
+        <router-view v-else></router-view>
     </section>
 </template>
 
 <script>
 import firebase from '@services/firebase';
 import config from '@config';
-import auth from '../components/auth';
 
 const CS = chrome.storage.sync
 
@@ -44,7 +43,6 @@ export default {
             verificationEmailTimer: config.verificationEmailTimeInterval,
         }
     },
-    components: {auth},
     methods: {
         isObjectEmpty(object) {
             return Object.keys(object).length === 0 && object.constructor === Object;
