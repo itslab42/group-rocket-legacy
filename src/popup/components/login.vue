@@ -1,15 +1,17 @@
 <template>
     <div class="container">
         <div class="hg-subtitle subtitle has-text-centered">Welcome Back!</div>
-        <form @submit.prevent="loginUser" novalidate>
+        <form @submit.prevent="validateForm" novalidate>
             <div class="field">
-                <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+                <div class="label">
+                    <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+                </div>
             </div>
             <div class="field">
                 <label class="label">
                     <span class="hg-label">Email Address</span>
                     <div class="control">
-                        <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
+                        <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email" autocomplete="email">
                     </div>
                     <div class="help is-danger">{{ getErrorByCode("INVALID_EMAIL") }}</div>
                 </label>
@@ -18,8 +20,9 @@
                 <label class="label">
                     <span class="hg-label">Password</span>
                     <div class="control">
-                        <input class="input hg-input" type="password" placeholder="**********" v-model="userCredentials.password">
+                        <input class="input hg-input" type="password" placeholder="**********" v-model="userCredentials.password" autocomplete="password">
                     </div>
+                    <div class="help is-danger">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
                 </label>
             </div>
             <div class="field">
@@ -38,12 +41,13 @@
 </template>
 
 <script>
-import { getErrorByCode } from "@utils/error";
+import config from "@config";
+import { mapState } from 'vuex';
+import { isEmailValid, getErrorByCode } from '@utils';
 
 export default {
     data: function() {
         return {
-            errors: [],
             userCredentials: {
                 email: null,
                 password: null
@@ -51,16 +55,27 @@ export default {
         }
     },
     computed: {
+        ...mapState(['errors', 'status']),
         isLoading() {
-            return this.$store.state.status === 'loading'
+            return this.status === 'loading'
         }
     },
     methods: {
         getErrorByCode: getErrorByCode,
-        loginUser: function() {
-            this.errors = []
-            this.$store.dispatch('loginUser', this.userCredentials)
-                .catch(error => this.errors.push(error))
+        setError: function (error) {
+            this.$store.commit('setError', error)
+        },
+        validateForm: function() {
+            // Clear the errors before validate again
+            this.$store.commit('resetErrors');
+
+            // Form Validation
+            if(!isEmailValid(this.userCredentials.email)) this.setError({code: 'INVALID_EMAIL', message: config.errors.INVALID_EMAIL})
+            if(this.userCredentials.password === "" || this.userCredentials.password === null) this.setError({ code: 'INVALID_PASSWORD', message: config.errors.EMPTY_PASSWORD})
+            if(this.errors.length === 0) {
+                this.$store.commit('authRequest')
+                this.$store.dispatch('signInAction', this.userCredentials)
+            }
         }
     }
 }

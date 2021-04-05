@@ -3,7 +3,9 @@
         <div class="hg-subtitle subtitle has-text-centered">Create an Account</div>
         <form @submit.prevent="createUser" novalidate>
             <div class="field">
-                <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+                <div class="label">
+                    <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
+                </div>
             </div>
             <div class="field">
                 <label class="label">
@@ -63,7 +65,6 @@ export default {
         createUser: function () {
             this.errors = []
             this.$store.dispatch('createUser', this.userCredentials)
-                .then()
                 .catch(error => this.errors.push(error))
         },
         getErrorByCode: getErrorByCode

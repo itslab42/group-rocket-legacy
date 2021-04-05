@@ -15,40 +15,30 @@
                     <div class="column"><button class="button is-danger" @click="Logout" style="width: 100%">Logout</button></div>
                 </div>
             </div>
-            <div v-else>
-                <div class="title hg-title">Please verify your email!</div>
-                <div class="subtitle hg-subtitle has-text-left">
-                    <p>Thanks for signing up! A verification mail has been sent to your email address. Please check your inbox to verify your email.</p>
-                    <p>Note: you have to close the popup and start the plugin again after you verify the email.</p>
-                    <p class="mt-3" v-if="verificationEmailTimer > 0">Make sure you check the spam folder. You can also request resend the verification mail in {{ verificationEmailTimer }} seconds</p>
-                </div>
-                <button class="button is-link" @click="sendVerificationEmailToUser" :disabled="verificationEmailTimer > 0">Resend Verification Email</button>
-            </div>
+            <validate v-else></validate>
         </div>
         <router-view v-else></router-view>
     </section>
 </template>
 
 <script>
-import firebase from '@services/firebase';
+import { mapActions } from 'vuex';
 import config from '@config';
-
-const CS = chrome.storage.sync
+import { isObjectEmpty } from "@utils/object";
+import validate from './validate'
 
 export default {
     data: function() {
         return {
             company: config.company,
             user: config.userDefaults,
-            verificationEmailTimer: config.verificationEmailTimeInterval,
         }
     },
+    components: {validate},
     methods: {
-        isObjectEmpty(object) {
-            return Object.keys(object).length === 0 && object.constructor === Object;
-        },
+        ...mapActions(['authAction']),
         Logout() {
-            firebase.signOut();
+            this.$store.dispatch('logout')
         },
         redirectToSettings() {
             if (chrome.runtime.openOptionsPage) {
@@ -56,48 +46,20 @@ export default {
             } else {
                 window.open(chrome.runtime.getURL('options.html'));
             }
-        },
-        sendVerificationEmailToUser() {
-            this.verificationEmailTimer = config.verificationEmailTimeInterval
-            firebase.auth().currentUser.sendEmailVerification()
-                .then(() => this.startVerificationEmailTimer())
-                .catch(() => alert(config.errors.UNKNOWN_ERROR))
-        },
-        startVerificationEmailTimer() {
-            const timer = setInterval(() => {
-                if(this.verificationEmailTimer > 0) {
-                    this.verificationEmailTimer--
-                    localStorage.setItem('verificationEmailTimer', this.verificationEmailTimer);
-                } else clearInterval(timer)
-            }, 1e3)
         }
     },
     mounted: function (){
-        if(!!localStorage.getItem('verificationEmailTimer')) {
-            this.verificationEmailTimer = localStorage.getItem('verificationEmailTimer')
-            this.startVerificationEmailTimer()
-        }
-        CS.get(["HelloWare"], (data) => {
+        chrome.storage.sync.get(["HelloWare"], (data) => {
             if(!!data && !!data.HelloWare) {
-                if(!!data.HelloWare.user && !this.isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
+                if(!!data.HelloWare.user && !isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
             }
         })
-        firebase.auth().onAuthStateChanged((user) => {
-            if(!!user) {
-                Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])
-                this.user.isLoggedIn = !!user
-                if(user.emailVerified && !!localStorage.getItem('verificationEmailTimer')) localStorage.removeItem('verificationEmailTimer');
-                console.log(this.user)
-            } else this.user = {
-                uid: null,
-                displayName: null,
-                email: null,
-                emailVerified: false,
-                photoURL: null,
-                isLoggedIn: false
-            };
-        });
-        this.$root.$on('startTimer', this.startVerificationEmailTimer)
+        this.authAction();
+        // if(!!user) {
+        //     Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])
+        //     this.user.isLoggedIn = !!user
+        //     if(user.emailVerified && !!localStorage.getItem('verificationEmailTimer')) localStorage.removeItem('verificationEmailTimer');
+        //     console.log(this.user)
     }
 }
 </script>
