@@ -9,7 +9,7 @@
             <div v-if="user.emailVerified">
                 <div class="title hg-title">{{ company.productName }}</div>
                 <div class="subtitle">{{ company.tagline }}</div>
-                <div class="is-size-6">Logged In as: {{ user.email }}</div>
+                <div class="is-size-6">Logged In as: {{ user.displayName ? user.displayName : user.email }}</div>
                 <div class="columns is-mobile mt-2">
                     <div class="column"><button class="button is-link" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
                     <div class="column"><button class="button is-danger" @click="Logout" style="width: 100%">Logout</button></div>
@@ -38,7 +38,7 @@ export default {
         ...mapGetters(['isUserAuth', 'user'])
     },
     methods: {
-        ...mapActions(['authAction']),
+        ...mapActions(['authAction', 'getUserFromBackground']),
         Logout() {
             this.$store.dispatch('logout')
         },
@@ -51,11 +51,12 @@ export default {
         }
     },
     mounted: function (){
-        chrome.storage.sync.get(["HelloWare"], (data) => {
-            if(!!data && !!data.HelloWare) {
-                if(!!data.HelloWare.user && !isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
-            }
-        })
+        this.getUserFromBackground()
+        // chrome.storage.sync.get(["HelloWare"], (data) => {
+        //     if(!!data && !!data.HelloWare) {
+        //         if(!!data.HelloWare.user && !isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
+        //     }
+        // })
         this.authAction();
         // if(!!user) {
         //     Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])

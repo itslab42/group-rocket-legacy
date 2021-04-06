@@ -5,8 +5,17 @@ import { getFirebaseErrorMessage, isEmailValid, isPasswordValid } from "@utils";
 const actions = {
     authAction({commit}) {
         firebase.auth().onAuthStateChanged((user) => {
-            commit('setUser', user)
+            const userData = !!user ? user.toJSON() : null
+            commit('setUser', userData)
         });
+    },
+    getUserFromBackground({commit}) {
+        chrome.runtime.sendMessage({action: 'getUser'}, function(response) {
+            commit('setUser', response.data)
+        });
+    },
+    logout({commit}) {
+        firebase.signOut().then(() => commit('resetState'))
     },
     resetPassword({ commit }, email) {
         firebase.auth().sendPasswordResetEmail(email)
@@ -24,10 +33,7 @@ const actions = {
             })
             .catch(error => commit('setError', {code: "FIREBASE_AUTH_ERROR", message: getFirebaseErrorMessage(error)}))
     },
-    logout({commit}) {
-        firebase.signOut().then(() => commit('resetState'))
-    },
-    sendVerificationEmailToUser() {
+    sendVerificationEmailToUser({commit, state}) {
 
     },
     startEmailVerificationTimer({commit, state}, time = 0) {

@@ -26,9 +26,10 @@ const mutations = {
     setStatus(state, status) {
         state.status = status
     },
-    setUser(state, user) {
-        if(!!user) state.user = user.toJSON()
-        else state.user = user
+    setUser(state, userData) {
+        state.user = userData
+        // if(!!user) state.user = user.toJSON()
+        // else state.user = user
     }
 };
 

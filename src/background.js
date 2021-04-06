@@ -5,6 +5,8 @@ import config from '@config';
 const CR = chrome.runtime,
     CS = chrome.storage
 
+let userData = null
+
 let isApiKeyValid = false,
     isXHRInProgress = false,
     apiKey = "",
@@ -15,32 +17,39 @@ let isApiKeyValid = false,
     window.onload = function() {
     // Listen for auth state changes.
     firebase.auth().onAuthStateChanged((user) => {
-        let userData = {};
-        if(!!user) {
-            Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
-            userData.isLoggedIn = !!user
-            checkApiKeyValidity();
-        } else userData = config.userDefaults;
-
-        // updating the storage
-        CS.sync.set({HelloWare: {user: userData}}, function (){
-            if(config.isDebugMode) console.log("Storage Updated!");
-        })
+        // console.log(user.toJSON())
+        if(!!user) userData = user.toJSON()
+        else userData = user
+        // let userData = {};
+        // if(!!user) {
+        //     Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
+        //     userData.isLoggedIn = !!user
+        //     checkApiKeyValidity();
+        // } else userData = config.userDefaults;
+        //
+        // // updating the storage
+        // CS.sync.set({HelloWare: {user: userData}}, function (){
+        //     if(config.isDebugMode) console.log("Storage Updated!");
+        // })
     });
     setInterval(checkApiKeyValidity, 8e3)
     setInterval(checkPendingContacts, 2000);
 };
 CR.onMessage.addListener((request, sender, sendResponse) => {
     switch(request.action) {
-        case "redirect":
-            if(!["dashboard"].includes(request.params.target)) return;
-            chrome.tabs.create({ url: getPageFromSlag(request.params.target) }, sendResponse({status: "OK"}));
+        case 'getUser':
+            sendResponse({success: true, data: userData})
             break;
 
         case "logOut":
             if(firebase.auth().currentUser) {
                 firebase.auth().signOut().then(sendResponse({status: "OK"}))
             }
+            break;
+
+        case "redirect":
+            if(!["dashboard"].includes(request.params.target)) return;
+            chrome.tabs.create({ url: getPageFromSlag(request.params.target) }, sendResponse({status: "OK"}));
             break;
 
         case "validateApiKey":
