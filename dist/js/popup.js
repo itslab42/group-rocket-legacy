@@ -19764,7 +19764,8 @@ var render = function() {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "subtitle" }, [
-                      _vm._v(_vm._s(_vm.company.tagline))
+                      _c("p", [_vm._v(_vm._s(_vm.company.tagline))]),
+                      _c("p")
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "is-size-6" }, [
@@ -20242,22 +20243,27 @@ var render = function() {
         ]),
         _vm._v(" "),
         _c("div", { staticClass: "field" }, [
-          _c("div", { staticClass: "control" }, [
-            _vm._v("\n                By filling this form, I agree to the "),
-            _c(
-              "a",
-              { attrs: { href: _vm.hellowareTermsURL, target: "_blank" } },
-              [_vm._v("Terms")]
-            ),
-            _vm._v(" and "),
-            _c(
-              "a",
-              {
-                attrs: { href: _vm.hellowarePrivacyPolicyURL, target: "_blank" }
-              },
-              [_vm._v("Privacy Policy")]
-            ),
-            _vm._v(" of Helloware Group\n            ")
+          _c("div", { staticClass: "control subtitle" }, [
+            _c("p", [
+              _vm._v("By filling this form, I agree to the "),
+              _c(
+                "a",
+                { attrs: { href: _vm.hellowareTermsURL, target: "_blank" } },
+                [_vm._v("Terms")]
+              ),
+              _vm._v(" and "),
+              _c(
+                "a",
+                {
+                  attrs: {
+                    href: _vm.hellowarePrivacyPolicyURL,
+                    target: "_blank"
+                  }
+                },
+                [_vm._v("Privacy Policy")]
+              ),
+              _vm._v(" of Helloware Group")
+            ])
           ])
         ]),
         _vm._v(" "),

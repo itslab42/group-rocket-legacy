@@ -26,8 +26,8 @@
                 </label>
             </div>
             <div class="field">
-                <div class="control">
-                    By filling this form, I agree to the <a :href="hellowareTermsURL" target="_blank">Terms</a> and <a :href="hellowarePrivacyPolicyURL" target="_blank">Privacy Policy</a> of Helloware Group
+                <div class="control subtitle">
+                    <p>By filling this form, I agree to the <a :href="hellowareTermsURL" target="_blank">Terms</a> and <a :href="hellowarePrivacyPolicyURL" target="_blank">Privacy Policy</a> of Helloware Group</p>
                 </div>
             </div>
             <div class="field">

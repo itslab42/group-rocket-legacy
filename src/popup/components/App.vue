@@ -8,7 +8,7 @@
         <div class="container has-text-centered" v-if="isUserAuth">
             <div v-if="user.emailVerified">
                 <div class="title hg-title">{{ company.productName }}</div>
-                <div class="subtitle">{{ company.tagline }}</div>
+                <div class="subtitle"><p>{{ company.tagline }}<p></p></div>
                 <div class="is-size-6">Logged In as: {{ user.displayName ? user.displayName : user.email }}</div>
                 <div class="columns is-mobile mt-2">
                     <div class="column"><button class="button is-link" @click="redirectToSettings" style="width: 100%">Dashboard</button></div>
