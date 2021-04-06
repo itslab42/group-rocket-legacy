@@ -8,26 +8,6 @@ const actions = {
             commit('setUser', user)
         });
     },
-    createUser({commit}, userCredentials) {
-        return new Promise((resolve, reject) => {
-            commit('authRequest')
-            if(isEmailValid(userCredentials.email) && isPasswordValid(userCredentials.password)) {
-                firebase.createUser(userCredentials)
-                    .then(user => {
-                        if(!user.emailVerified) this.$root.$emit('startTimer')
-                        user.sendEmailVerification()
-                            .then(() => commit('authSuccess'))
-                    })
-                    .catch(error => {
-                        commit('authError')
-                        reject({code: "FIREBASE_AUTH_ERROR", message: getFirebaseErrorMessage(error)})
-                    })
-            } else {
-                if(!this.isEmailValid(userCredentials.email)) reject({code: "INVALID_EMAIL", message: config.errors.INVALID_EMAIL})
-                if(!this.isPasswordValid(userCredentials.password)) reject({code: "INVALID_PASSWORD", message: config.errors.INVALID_PASSWORD})
-            }
-        })
-    },
     resetPassword({ commit }, email) {
         firebase.auth().sendPasswordResetEmail(email)
             .then(() => commit('setSuccessMessage', config.messages.PASSWORD_RESET_MAIL_SENT))
@@ -37,11 +17,27 @@ const actions = {
         firebase.signIn(userCredentials)
             .catch(error => commit('setError', {code: 'FIREBASE_AUTH_ERROR', message: getFirebaseErrorMessage(error)}))
     },
-    logout() {
-        firebase.signOut()
+    signUpAction({commit, dispatch}, userCredentials) {
+        firebase.createUser(userCredentials)
+            .then(user => {
+                user.sendEmailVerification().then(() => dispatch('startEmailVerificationTimer', config.emailVerificationTimeInterval))
+            })
+            .catch(error => commit('setError', {code: "FIREBASE_AUTH_ERROR", message: getFirebaseErrorMessage(error)}))
+    },
+    logout({commit}) {
+        firebase.signOut().then(() => commit('resetState'))
     },
     sendVerificationEmailToUser() {
 
+    },
+    startEmailVerificationTimer({commit, state}, time = 0) {
+        if(time > 0) commit('setResendEmailTime', time)
+        const timer = setInterval(() => {
+            if(state.resendEmailTime > 0) {
+                state.resendEmailTime--
+                localStorage.setItem('resendEmailTime', time);
+            } else clearInterval(timer)
+        }, 1e3)
     }
 };
 

@@ -5,7 +5,7 @@
                 <img alt="HelloWare Logo" :src="require('@public/icons/logo.png')">
             </figure>
         </div>
-        <div class="container has-text-centered" v-if="user.isLoggedIn">
+        <div class="container has-text-centered" v-if="isUserAuth">
             <div v-if="user.emailVerified">
                 <div class="title hg-title">{{ company.productName }}</div>
                 <div class="subtitle">{{ company.tagline }}</div>
@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import config from '@config';
 import { isObjectEmpty } from "@utils/object";
 import validate from './validate'
@@ -31,10 +31,12 @@ export default {
     data: function() {
         return {
             company: config.company,
-            user: config.userDefaults,
         }
     },
     components: {validate},
+    computed: {
+        ...mapGetters(['isUserAuth', 'user'])
+    },
     methods: {
         ...mapActions(['authAction']),
         Logout() {

@@ -1,7 +1,7 @@
 <template>
     <div class="container">
         <div class="hg-subtitle subtitle has-text-centered">Create an Account</div>
-        <form @submit.prevent="createUser" novalidate>
+        <form @submit.prevent="validateForm" novalidate>
             <div class="field">
                 <div class="label">
                     <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
@@ -41,33 +41,44 @@
 </template>
 
 <script>
-import { getErrorByCode } from "@utils/error";
 import config from "@config";
+import { mapState } from 'vuex';
+import { getErrorByCode, isEmailValid, isPasswordValid } from "@utils";
 
 export default {
     data: function() {
         return {
-            errors: [],
             userCredentials: {
-                email: "",
-                password: "",
+                email: null,
+                password: null,
             },
             hellowareTermsURL: config.baseURI+config.routes.terms,
             hellowarePrivacyPolicyURL: config.baseURI+config.routes.privacyPolicy,
         }
     },
     computed: {
+        ...mapState(['errors', 'status']),
         isLoading() {
-            return this.$store.state.status === 'loading'
+            return this.status === 'loading'
         }
     },
     methods: {
-        createUser: function () {
-            this.errors = []
-            this.$store.dispatch('createUser', this.userCredentials)
-                .catch(error => this.errors.push(error))
+        getErrorByCode: getErrorByCode,
+        validateForm: function () {
+            // Clear the errors before validate again
+            this.$store.commit('resetErrors');
+
+            // Form Validation
+            if(!isEmailValid(this.userCredentials.email)) this.setError({code: 'INVALID_EMAIL', message: config.errors.INVALID_EMAIL})
+            if(!isPasswordValid(this.userCredentials.password)) this.setError({ code: 'INVALID_PASSWORD', message: config.errors.INVALID_PASSWORD})
+            if(this.errors.length === 0) {
+                this.$store.commit('authRequest')
+                this.$store.dispatch('signUpAction', this.userCredentials)
+            }
         },
-        getErrorByCode: getErrorByCode
+        setError: function (error) {
+            this.$store.commit('setError', error)
+        }
     }
 }
 </script>

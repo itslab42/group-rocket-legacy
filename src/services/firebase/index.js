@@ -22,7 +22,7 @@ const createUser = function(userCredentials) {
 }
 const signOut = function() {
     if(firebase.auth().currentUser) {
-        firebase.auth().signOut();
+        return firebase.auth().signOut();
     }
 }
 

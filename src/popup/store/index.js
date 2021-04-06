@@ -11,7 +11,8 @@ const initialState = () => {
         errors: [],
         message: '',
         status: '',
-        user: null
+        user: null,
+        resendEmailTime: 0
     }
 }
 

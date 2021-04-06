@@ -16,6 +16,9 @@ const mutations = {
         state.status = 'error'
         if(!isErrorExists(state.errors, error)) state.errors.push(error)
     },
+    setResendEmailTime(state, time = 0) {
+        state.resendEmailTime = time
+    },
     setSuccessMessage(state, message = '') {
         state.status = 'success'
         if(message !== '') state.message = message
