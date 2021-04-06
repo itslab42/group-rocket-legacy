@@ -52,17 +52,7 @@ export default {
     },
     mounted: function (){
         this.getUserFromBackground()
-        // chrome.storage.sync.get(["HelloWare"], (data) => {
-        //     if(!!data && !!data.HelloWare) {
-        //         if(!!data.HelloWare.user && !isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
-        //     }
-        // })
         this.authAction();
-        // if(!!user) {
-        //     Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])
-        //     this.user.isLoggedIn = !!user
-        //     if(user.emailVerified && !!localStorage.getItem('verificationEmailTimer')) localStorage.removeItem('verificationEmailTimer');
-        //     console.log(this.user)
     }
 }
 </script>
@@ -84,7 +74,7 @@ body {
         font-size: 1.25rem;
     }
 }
-.subtitle {
+.subtitle p{
     font-size: 0.8rem;
 }
 

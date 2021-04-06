@@ -12,7 +12,6 @@ const initialState = () => {
         message: '',
         status: '',
         user: null,
-        resendEmailTime: 0
     }
 }
 

@@ -5,7 +5,8 @@ import config from '@config';
 const CR = chrome.runtime,
     CS = chrome.storage
 
-let userData = null
+let userData = null,
+    resendEmailTime = 0
 
 let isApiKeyValid = false,
     isXHRInProgress = false,
@@ -14,29 +15,30 @@ let isApiKeyValid = false,
     groups = [],
     CFGNID = "foo"
 
-    window.onload = function() {
+window.onload = function() {
     // Listen for auth state changes.
     firebase.auth().onAuthStateChanged((user) => {
-        // console.log(user.toJSON())
-        if(!!user) userData = user.toJSON()
-        else userData = user
-        // let userData = {};
-        // if(!!user) {
-        //     Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
-        //     userData.isLoggedIn = !!user
-        //     checkApiKeyValidity();
-        // } else userData = config.userDefaults;
-        //
-        // // updating the storage
-        // CS.sync.set({HelloWare: {user: userData}}, function (){
-        //     if(config.isDebugMode) console.log("Storage Updated!");
-        // })
+        if(!!user) {
+            userData = user
+            if(!user.emailVerified) {
+                const interval = setInterval(() => {
+                    if(!userData.emailVerified) checkEmailValidity()
+                    else clearInterval(interval)
+                }, 6e4)
+            }
+        } else userData = user
+        user = !!user ? user.toJSON() : null
+        userData = user
     });
     setInterval(checkApiKeyValidity, 8e3)
     setInterval(checkPendingContacts, 2000);
 };
 CR.onMessage.addListener((request, sender, sendResponse) => {
     switch(request.action) {
+        case 'getEmailTimer':
+            sendResponse({resendEmailTime: resendEmailTime})
+            break;
+
         case 'getUser':
             sendResponse({success: true, data: userData})
             break;
@@ -50,6 +52,16 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
         case "redirect":
             if(!["dashboard"].includes(request.params.target)) return;
             chrome.tabs.create({ url: getPageFromSlag(request.params.target) }, sendResponse({status: "OK"}));
+            break;
+
+        case 'startEmailTimer':
+            resendEmailTime = config.emailVerificationTimeInterval
+            const timer = setInterval(() => {
+                if(resendEmailTime > 0) {
+                    console.log(resendEmailTime)
+                    resendEmailTime--
+                } else clearInterval(timer)
+            }, 1e3)
             break;
 
         case "validateApiKey":
@@ -138,6 +150,11 @@ function checkPendingContacts() {
             }
         })
     }
+}
+function checkEmailValidity() {
+    let currentUser = firebase.auth().currentUser;
+    currentUser.reload()
+        .then(() => userData = firebase.auth().currentUser)
 }
 // Handling Install, Update and Uninstall Events
 CR.onInstalled.addListener((details) => {

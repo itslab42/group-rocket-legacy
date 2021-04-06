@@ -18077,17 +18077,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   }),
   mounted: function mounted() {
-    this.getUserFromBackground(); // chrome.storage.sync.get(["HelloWare"], (data) => {
-    //     if(!!data && !!data.HelloWare) {
-    //         if(!!data.HelloWare.user && !isObjectEmpty(data.HelloWare.user)) this.user = data.HelloWare.user
-    //     }
-    // })
-
-    this.authAction(); // if(!!user) {
-    //     Object.keys(config.userDefaults).forEach(each => this.user[each] = user[each])
-    //     this.user.isLoggedIn = !!user
-    //     if(user.emailVerified && !!localStorage.getItem('verificationEmailTimer')) localStorage.removeItem('verificationEmailTimer');
-    //     console.log(this.user)
+    this.getUserFromBackground();
+    this.authAction();
   }
 });
 
@@ -18410,56 +18401,60 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _config__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @config */ 4040);
-/* harmony import */ var _services_firebase__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @services/firebase */ 8362);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vuex */ 629);
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
 
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   data: function data() {
     return {
-      verificationEmailTimer: _config__WEBPACK_IMPORTED_MODULE_0__.default.verificationEmailTimeInterval
+      resendEmailTime: 0
     };
   },
-  methods: {
-    sendVerificationEmailToUser: function sendVerificationEmailToUser() {
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapActions)(['getVerificationEmailTime'])), {}, {
+    sendVerificationEmail: function sendVerificationEmail() {
+      this.$store.dispatch('sendVerificationEmail');
+      this.startVerificationProcess();
+    },
+    startResendEmailTimer: function startResendEmailTimer() {
       var _this = this;
 
-      this.verificationEmailTimer = _config__WEBPACK_IMPORTED_MODULE_0__.default.verificationEmailTimeInterval;
-      _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser.sendEmailVerification().then(function () {
-        return _this.startVerificationEmailTimer();
-      })["catch"](function () {
-        return alert(_config__WEBPACK_IMPORTED_MODULE_0__.default.errors.UNKNOWN_ERROR);
-      });
-    },
-    startVerificationEmailTimer: function startVerificationEmailTimer() {
-      var _this2 = this;
-
       var timer = setInterval(function () {
-        if (_this2.verificationEmailTimer > 0) {
-          _this2.verificationEmailTimer--;
-          localStorage.setItem('verificationEmailTimer', _this2.verificationEmailTimer);
+        if (_this.resendEmailTime > 0) {
+          _this.resendEmailTime--;
         } else clearInterval(timer);
       }, 1e3);
-    }
-  },
-  mounted: function mounted() {
-    if (!!localStorage.getItem('verificationEmailTimer')) {
-      this.verificationEmailTimer = localStorage.getItem('verificationEmailTimer');
-      this.startVerificationEmailTimer();
-    }
+    },
+    startVerificationProcess: function startVerificationProcess() {
+      var _this2 = this;
 
-    this.$root.$on('startTimer', this.startVerificationEmailTimer);
+      this.getVerificationEmailTime().then(function (response) {
+        console.log(response.resendEmailTime);
+        _this2.resendEmailTime = response.resendEmailTime;
+
+        _this2.startResendEmailTimer();
+      })["catch"](function (error) {
+        return alert(error);
+      });
+    }
+  }),
+  mounted: function mounted() {
+    this.startVerificationProcess();
   }
 });
 
@@ -18640,6 +18635,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+window.firebase = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default;
 var actions = {
   authAction: function authAction(_ref) {
     var commit = _ref.commit;
@@ -18687,7 +18683,7 @@ var actions = {
         dispatch = _ref6.dispatch;
     _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.createUser(userCredentials).then(function (user) {
       user.sendEmailVerification().then(function () {
-        return dispatch('startEmailVerificationTimer', _config__WEBPACK_IMPORTED_MODULE_0__.default.emailVerificationTimeInterval);
+        return commit('setStatus', 'success');
       });
     })["catch"](function (error) {
       return commit('setError', {
@@ -18696,21 +18692,23 @@ var actions = {
       });
     });
   },
-  sendVerificationEmailToUser: function sendVerificationEmailToUser(_ref7) {
-    var commit = _ref7.commit,
-        state = _ref7.state;
+  sendVerificationEmail: function sendVerificationEmail() {
+    _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser.sendEmailVerification().then(function () {
+      return chrome.runtime.sendMessage({
+        action: 'startEmailTimer'
+      });
+    })["catch"](function (error) {
+      return alert(_config__WEBPACK_IMPORTED_MODULE_0__.default.errors.UNKNOWN_ERROR);
+    });
   },
-  startEmailVerificationTimer: function startEmailVerificationTimer(_ref8) {
-    var commit = _ref8.commit,
-        state = _ref8.state;
-    var time = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-    if (time > 0) commit('setResendEmailTime', time);
-    var timer = setInterval(function () {
-      if (state.resendEmailTime > 0) {
-        state.resendEmailTime--;
-        localStorage.setItem('resendEmailTime', time);
-      } else clearInterval(timer);
-    }, 1e3);
+  getVerificationEmailTime: function getVerificationEmailTime() {
+    return new Promise(function (resolve, reject) {
+      chrome.runtime.sendMessage({
+        action: 'getEmailTimer'
+      }, function (response) {
+        if (response) resolve(response);else reject(_config__WEBPACK_IMPORTED_MODULE_0__.default.errors.UNKNOWN_ERROR);
+      });
+    });
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (actions);
@@ -18768,8 +18766,7 @@ var initialState = function initialState() {
     errors: [],
     message: '',
     status: '',
-    user: null,
-    resendEmailTime: 0
+    user: null
   };
 };
 
@@ -18811,10 +18808,6 @@ var mutations = {
     state.status = 'error';
     if (!(0,_utils__WEBPACK_IMPORTED_MODULE_0__.isErrorExists)(state.errors, error)) state.errors.push(error);
   },
-  setResendEmailTime: function setResendEmailTime(state) {
-    var time = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-    state.resendEmailTime = time;
-  },
   setSuccessMessage: function setSuccessMessage(state) {
     var message = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
     state.status = 'success';
@@ -18824,8 +18817,7 @@ var mutations = {
     state.status = status;
   },
   setUser: function setUser(state, userData) {
-    state.user = userData; // if(!!user) state.user = user.toJSON()
-    // else state.user = user
+    state.user = userData;
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (mutations);
@@ -20345,11 +20337,11 @@ var render = function() {
         )
       ]),
       _vm._v(" "),
-      _vm.verificationEmailTimer > 0
+      _vm.resendEmailTime > 0
         ? _c("p", { staticClass: "mt-3" }, [
             _vm._v(
               "Make sure you check the spam folder. You can also request resend the verification mail in " +
-                _vm._s(_vm.verificationEmailTimer) +
+                _vm._s(_vm.resendEmailTime) +
                 " seconds"
             )
           ])
@@ -20360,8 +20352,8 @@ var render = function() {
       "button",
       {
         staticClass: "button is-link",
-        attrs: { disabled: _vm.verificationEmailTimer > 0 },
-        on: { click: _vm.sendVerificationEmailToUser }
+        attrs: { disabled: _vm.resendEmailTime > 0 },
+        on: { click: _vm.sendVerificationEmail }
       },
       [_vm._v("Resend Verification Email")]
     )

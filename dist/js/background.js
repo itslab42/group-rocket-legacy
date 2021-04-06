@@ -20449,7 +20449,8 @@ __webpack_require__.r(__webpack_exports__);
 
 var CR = chrome.runtime,
     CS = chrome.storage;
-var userData = null;
+var userData = null,
+    resendEmailTime = 0;
 var isApiKeyValid = false,
     isXHRInProgress = false,
     apiKey = "",
@@ -20460,18 +20461,18 @@ var isApiKeyValid = false,
 window.onload = function () {
   // Listen for auth state changes.
   _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().onAuthStateChanged(function (user) {
-    // console.log(user.toJSON())
-    if (!!user) userData = user.toJSON();else userData = user; // let userData = {};
-    // if(!!user) {
-    //     Object.keys(config.userDefaults).forEach(each => userData[each] = user[each])
-    //     userData.isLoggedIn = !!user
-    //     checkApiKeyValidity();
-    // } else userData = config.userDefaults;
-    //
-    // // updating the storage
-    // CS.sync.set({HelloWare: {user: userData}}, function (){
-    //     if(config.isDebugMode) console.log("Storage Updated!");
-    // })
+    if (!!user) {
+      userData = user;
+
+      if (!user.emailVerified) {
+        var interval = setInterval(function () {
+          if (!userData.emailVerified) checkEmailValidity();else clearInterval(interval);
+        }, 6e4);
+      }
+    } else userData = user;
+
+    user = !!user ? user.toJSON() : null;
+    userData = user;
   });
   setInterval(checkApiKeyValidity, 8e3);
   setInterval(checkPendingContacts, 2000);
@@ -20479,6 +20480,12 @@ window.onload = function () {
 
 CR.onMessage.addListener(function (request, sender, sendResponse) {
   switch (request.action) {
+    case 'getEmailTimer':
+      sendResponse({
+        resendEmailTime: resendEmailTime
+      });
+      break;
+
     case 'getUser':
       sendResponse({
         success: true,
@@ -20502,6 +20509,16 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
       }, sendResponse({
         status: "OK"
       }));
+      break;
+
+    case 'startEmailTimer':
+      resendEmailTime = _config__WEBPACK_IMPORTED_MODULE_2__.default.emailVerificationTimeInterval;
+      var timer = setInterval(function () {
+        if (resendEmailTime > 0) {
+          console.log(resendEmailTime);
+          resendEmailTime--;
+        } else clearInterval(timer);
+      }, 1e3);
       break;
 
     case "validateApiKey":
@@ -20606,6 +20623,13 @@ function checkPendingContacts() {
       }
     });
   }
+}
+
+function checkEmailValidity() {
+  var currentUser = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
+  currentUser.reload().then(function () {
+    return userData = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
+  });
 } // Handling Install, Update and Uninstall Events
 
 

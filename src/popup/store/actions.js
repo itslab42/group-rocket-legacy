@@ -2,6 +2,7 @@ import config from "@config";
 import firebase from "@services/firebase";
 import { getFirebaseErrorMessage, isEmailValid, isPasswordValid } from "@utils";
 
+window.firebase = firebase
 const actions = {
     authAction({commit}) {
         firebase.auth().onAuthStateChanged((user) => {
@@ -29,21 +30,22 @@ const actions = {
     signUpAction({commit, dispatch}, userCredentials) {
         firebase.createUser(userCredentials)
             .then(user => {
-                user.sendEmailVerification().then(() => dispatch('startEmailVerificationTimer', config.emailVerificationTimeInterval))
+                user.sendEmailVerification().then(() => commit('setStatus', 'success'))
             })
             .catch(error => commit('setError', {code: "FIREBASE_AUTH_ERROR", message: getFirebaseErrorMessage(error)}))
     },
-    sendVerificationEmailToUser({commit, state}) {
-
+    sendVerificationEmail() {
+        firebase.auth().currentUser.sendEmailVerification()
+            .then(() => chrome.runtime.sendMessage({action: 'startEmailTimer'}))
+            .catch(error => alert(config.errors.UNKNOWN_ERROR))
     },
-    startEmailVerificationTimer({commit, state}, time = 0) {
-        if(time > 0) commit('setResendEmailTime', time)
-        const timer = setInterval(() => {
-            if(state.resendEmailTime > 0) {
-                state.resendEmailTime--
-                localStorage.setItem('resendEmailTime', time);
-            } else clearInterval(timer)
-        }, 1e3)
+    getVerificationEmailTime() {
+        return new Promise((resolve, reject) => {
+            chrome.runtime.sendMessage({action: 'getEmailTimer'}, function(response) {
+                if(response) resolve(response)
+                else reject(config.errors.UNKNOWN_ERROR)
+            })
+        })
     }
 };
 
