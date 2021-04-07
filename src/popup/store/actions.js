@@ -1,8 +1,7 @@
 import config from "@config";
 import firebase from "@services/firebase";
-import { getFirebaseErrorMessage, isEmailValid, isPasswordValid } from "@utils";
+import { getFirebaseErrorMessage } from "@utils";
 
-window.firebase = firebase
 const actions = {
     authAction({commit}) {
         firebase.auth().onAuthStateChanged((user) => {

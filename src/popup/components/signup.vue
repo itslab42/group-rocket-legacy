@@ -7,13 +7,22 @@
                     <div class="help is-danger">{{ getErrorByCode("FIREBASE_AUTH_ERROR") }}</div>
                 </div>
             </div>
+<!--            <div class="field">-->
+<!--                <label class="label">-->
+<!--                    <span class="hg-label">Display Name</span>-->
+<!--                    <div class="control">-->
+<!--                        <input class="input hg-input" type="text" placeholder="John Doe" v-model="userCredentials.displayName">-->
+<!--                    </div>-->
+<!--                    <div class="help is-danger">{{ getErrorByCode('INVALID_NAME') }}</div>-->
+<!--                </label>-->
+<!--            </div>-->
             <div class="field">
                 <label class="label">
                     <span class="hg-label">Email Address</span>
                     <div class="control">
                         <input class="input hg-input" type="email" placeholder="admin@helloware.io" v-model="userCredentials.email">
                     </div>
-                    <div class="help is-danger">{{ getErrorByCode("INVALID_EMAIL") }}</div>
+                    <div class="help is-danger">{{ getErrorByCode('INVALID_EMAIL') }}</div>
                 </label>
             </div>
             <div class="field">
@@ -22,7 +31,7 @@
                     <div class="control">
                         <input class="input hg-input" type="password" placeholder="**********" v-model="userCredentials.password">
                     </div>
-                    <div class="help is-danger">{{ getErrorByCode("INVALID_PASSWORD") }}</div>
+                    <div class="help is-danger">{{ getErrorByCode('INVALID_PASSWORD') }}</div>
                 </label>
             </div>
             <div class="field">
@@ -49,6 +58,7 @@ export default {
     data: function() {
         return {
             userCredentials: {
+                // displayName: null,
                 email: null,
                 password: null,
             },
@@ -69,6 +79,7 @@ export default {
             this.$store.commit('resetErrors');
 
             // Form Validation
+            // if(!this.userCredentials.displayName || !(this.userCredentials.displayName.length > 2)) this.setError({code: 'INVALID_NAME', message: config.errors.INVALID_NAME})
             if(!isEmailValid(this.userCredentials.email)) this.setError({code: 'INVALID_EMAIL', message: config.errors.INVALID_EMAIL})
             if(!isPasswordValid(this.userCredentials.password)) this.setError({ code: 'INVALID_PASSWORD', message: config.errors.INVALID_PASSWORD})
             if(this.errors.length === 0) {

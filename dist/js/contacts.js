@@ -18192,6 +18192,7 @@ module.exports = {
   INTERNAL_SERVER_ERROR: "Internal Server Error (500)",
   INVALID_API_KEY: "Your HelloWare Api key is invalid",
   INVALID_EMAIL: "Invalid Email Format!",
+  INVALID_NAME: 'Please enter a valid displayName.',
   INVALID_OAUTH_TOKEN: "Invalid OAuth Token. Please try again!",
   INVALID_PASSWORD: "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
   NO_API_KEY_FOUND: "No Api Key found. Please update your Api Key!",

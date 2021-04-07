@@ -1,9 +1,9 @@
 const getters = {
-    user(state) {
-        return state.user
-    },
     isUserAuth(state) {
         return !!state.user
+    },
+    user(state) {
+        return state.user
     }
 }
 

@@ -1,8 +1,12 @@
 import Vue from 'vue';
-import Options from './options';
-import './styles/_iziToast.css';
+import store from './store';
+import router from './router'
+import App from './components/App';
+// import './styles/_iziToast.css';
 
 new Vue({ // eslint-disable-line
     el: '#app',
-    render: h => h(Options)
+    store,
+    router,
+    render: h => h(App)
 });

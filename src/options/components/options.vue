@@ -24,10 +24,10 @@ import axios from 'axios';
 import notification from "izitoast";
 import Firebase from '@services/firebase';
 import config from '@config';
-import sidebar from '../components/sidebar.vue';
-import account from '../components/account.vue';
-import settings from '../components/general.vue'
-import group from '../components/group.vue'
+import sidebar from '../../components/sidebar.vue';
+import account from '../../components/account.vue';
+import settings from '../../components/general.vue'
+import group from '../../components/group.vue'
 
 export default {
     data: function () {
@@ -157,5 +157,5 @@ export default {
 <style lang="scss" module>
 @import "~bulma";
 @import "~bulma-fluent";
-@import "styles/main";
+@import "../styles/main";
 </style>

@@ -19467,7 +19467,7 @@ hr {
 .menu-list a {
   padding: 1em 0.75em;
 }
-.menu-list li.is-active a {
+.menu-list li a.is-active {
   background-color: white;
   border-left: 5px solid #3273dc;
   color: #000000;
@@ -19499,12 +19499,6 @@ hr {
 }
 
 /* A little reset */
-select:focus, select:active, .input:focus, .input:active {
-  box-shadow: none !important;
-}
-.button.is-focused:not(:active), .button:focus:not(:active) {
-  box-shadow: none;
-}
 input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
   display: none;
 }

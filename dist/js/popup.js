@@ -18343,6 +18343,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -18350,6 +18359,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   data: function data() {
     return {
       userCredentials: {
+        // displayName: null,
         email: null,
         password: null
       },
@@ -18367,6 +18377,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     validateForm: function validateForm() {
       // Clear the errors before validate again
       this.$store.commit('resetErrors'); // Form Validation
+      // if(!this.userCredentials.displayName || !(this.userCredentials.displayName.length > 2)) this.setError({code: 'INVALID_NAME', message: config.errors.INVALID_NAME})
 
       if (!(0,_utils__WEBPACK_IMPORTED_MODULE_2__.isEmailValid)(this.userCredentials.email)) this.setError({
         code: 'INVALID_EMAIL',
@@ -18481,6 +18492,7 @@ module.exports = {
   INTERNAL_SERVER_ERROR: "Internal Server Error (500)",
   INVALID_API_KEY: "Your HelloWare Api key is invalid",
   INVALID_EMAIL: "Invalid Email Format!",
+  INVALID_NAME: 'Please enter a valid displayName.',
   INVALID_OAUTH_TOKEN: "Invalid OAuth Token. Please try again!",
   INVALID_PASSWORD: "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
   NO_API_KEY_FOUND: "No Api Key found. Please update your Api Key!",
@@ -18635,7 +18647,6 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-window.firebase = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default;
 var actions = {
   authAction: function authAction(_ref) {
     var commit = _ref.commit;
@@ -18727,11 +18738,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 var getters = {
-  user: function user(state) {
-    return state.user;
-  },
   isUserAuth: function isUserAuth(state) {
     return !!state.user;
+  },
+  user: function user(state) {
+    return state.user;
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (getters);
@@ -18751,9 +18762,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ 144);
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vuex */ 629);
-/* harmony import */ var _mutations__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./mutations */ 5635);
-/* harmony import */ var _actions__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./actions */ 685);
-/* harmony import */ var _getters__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./getters */ 7779);
+/* harmony import */ var _actions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./actions */ 685);
+/* harmony import */ var _getters__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./getters */ 7779);
+/* harmony import */ var _mutations__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./mutations */ 5635);
 
 
 
@@ -18772,9 +18783,9 @@ var initialState = function initialState() {
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (new vuex__WEBPACK_IMPORTED_MODULE_1__.default.Store({
   state: initialState(),
-  mutations: _mutations__WEBPACK_IMPORTED_MODULE_2__.default,
-  actions: _actions__WEBPACK_IMPORTED_MODULE_3__.default,
-  getters: _getters__WEBPACK_IMPORTED_MODULE_4__.default
+  mutations: _mutations__WEBPACK_IMPORTED_MODULE_4__.default,
+  actions: _actions__WEBPACK_IMPORTED_MODULE_2__.default,
+  getters: _getters__WEBPACK_IMPORTED_MODULE_3__.default
 }));
 
 /***/ }),
@@ -18906,7 +18917,7 @@ var isErrorExists = function isErrorExists(array, error) {
 };
 
 var getErrorByCode = function getErrorByCode(code) {
-  if (!["INVALID_EMAIL", "INVALID_PASSWORD", "FIREBASE_AUTH_ERROR"].includes(code)) return;
+  if (!['INVALID_NAME', "INVALID_EMAIL", "INVALID_PASSWORD", "FIREBASE_AUTH_ERROR"].includes(code)) return;
   var foundError = this.errors.find(function (error) {
     return error.code === code;
   });

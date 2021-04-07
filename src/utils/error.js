@@ -4,7 +4,7 @@ const isErrorExists = function(array, error) {
     return array.some(each => each.code === error.code)
 }
 const getErrorByCode = function (code) {
-    if(!["INVALID_EMAIL", "INVALID_PASSWORD", "FIREBASE_AUTH_ERROR"].includes(code)) return;
+    if(!['INVALID_NAME', "INVALID_EMAIL", "INVALID_PASSWORD", "FIREBASE_AUTH_ERROR"].includes(code)) return;
     const foundError = this.errors.find(error => error.code === code);
     return foundError ? foundError.message : "";
 }
