@@ -5,25 +5,26 @@ import firebase from '@services/firebase'
 
 const actions = {
     fetchHighLevelAPI({}, payload){
-        return axios({
-            method: payload.type,
-            url: payload.url,
-            headers: payload.headers,
-            data: payload.data
-        }).then(res => {
-            return (!!res) ? res.data : null
-        }).catch(error => {
-            if(config.isDebugMode) console.log(error)
-            // if(error.response) {
-            //     let msg = "";
-            //     if(error.response.data.msg) {
-            //         console.log(error.response.data.msg)
-            //         if(error.response.data.msg === config.config.errors.highLevel.INVALID_API_KEY) {
-            //             msg = config.errors.INVALID_API_KEY
-            //         } else msg = config.errors.DATA_FETCH_ERROR
-            //     }
-            //     this.user.currentAction = msg
-            // } else this.user.currentAction = config.errors.DATA_FETCH_ERROR
+        return new Promise((resolve, reject) => {
+            axios({
+                method: payload.type,
+                url: payload.url,
+                headers: payload.headers,
+                data: payload.data
+            }).then(res => {
+                resolve(!!res ? res.data : null)
+            }).catch(error => {
+                if(config.isDebugMode) console.log(error)
+                if(error.response) {
+                    let message = "";
+                    if(error.response.data.msg) {
+                        if(error.response.data.msg === config.errors.highLevel.INVALID_API_KEY) {
+                            message = config.errors.INVALID_API_KEY
+                        } else message = config.errors.DATA_FETCH_ERROR
+                    }
+                    reject({response: 401, message: message})
+                } else reject({response: 401, message: config.errors.DATA_FETCH_ERROR})
+            })
         })
     },
     keepStoreSynced({commit, dispatch, state}) {
@@ -37,11 +38,11 @@ const actions = {
                 commit('setDatabaseRef', usersRef)
                 state.databaseRef.on('value', function (snapshot) {
                     commit('setDatabase', snapshot.val())
-                    if(!!state.database && state.database.config.apiKey) dispatch('getDataFromHighLevel')
-                    else commit('setState', 'loaded')
+                    if(!!state.database && state.database.apiKey) dispatch('getDataFromHighLevel')
+                    else commit('setDataLoading', true)
                 })
             } else {
-                commit('setState')
+                commit('setState', '')
                 commit('setMessage', config.messages.LOGIN_REQUIRED)
                 state.databaseRef.off()
                 commit('setDatabaseRef', null)
@@ -50,18 +51,27 @@ const actions = {
     },
     getDataFromHighLevel({state, dispatch, commit}) {
         commit('setMessage', 'Fetching Data from HelloWare...')
-        commit('setNotification', {
-            type: 'error',
-            options: {
-                title: 'Hyo',
-                message: 'Blah...',
-                onClosing: function () {commit('setNotification', null)}
+        dispatch('fetchHighLevelAPI', {
+            type: 'get',
+            url: 'https://rest.gohighlevel.com/v1/custom-fields/',
+            headers: {
+                Authorization: `Bearer ${state.database.apiKey}`
             }
+        }).then(response => {
+            commit('setDataLoading', true)
+            commit('setMessage')
+            console.log(response)
+        }).catch(error => {
+
         })
-        // axios
-        console.log("Getting data")
-        commit('setState', 'loaded')
-        commit('setMessage')
+        // commit('setNotification', {
+        //     type: 'error',
+        //     options: {
+        //         title: 'byo',
+        //         message: 'Blah...',
+        //         onClosing: function () {commit('setNotification', null)}
+        //     }
+        // })
     },
     notify({commit}, payload) {
         if(!["info", "success", "warning", "error", "show"].includes(payload.type)) return;

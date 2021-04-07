@@ -1,6 +1,8 @@
+import { capitalize } from '@utils'
+
 const getters = {
-    isDataLoaded(state) {
-        return state.currentState === 'loaded'
+    apiKey(state) {
+        return !!state.database ? state.database.apiKey : null
     },
     isLoading(state) {
         return state.currentState === 'loading'
@@ -9,12 +11,12 @@ const getters = {
         return !!state.user;
     },
     notification(state) {
-        if(!!state.notification) {
+        if(!!state.notification && !state.notification.options.title) {
             return {
                 type: state.notification.type,
                 options: {
                     ...state.notification.options,
-                    title: state.notification.options.title ? state.notification.options.title : state.notification.type
+                    title: capitalize(state.notification.options.type)
                 }
             }
         } else return state.notification

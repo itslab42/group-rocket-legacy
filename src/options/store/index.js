@@ -11,6 +11,7 @@ const initialState = () => {
         currentState: '',
         database: null,
         databaseRef: null,
+        isDataLoaded: false,
         message: '',
         notification: null,
         user: null

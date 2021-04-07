@@ -19877,11 +19877,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
-  computed: _objectSpread({
+  computed: _objectSpread(_objectSpread({
     message: function message() {
       return this.$store.state.message;
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(['isDataLoaded', 'isLoading', 'isUserAuth', 'notification', 'user'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapState)(['isDataLoaded'])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(['isLoading', 'isUserAuth', 'notification'])),
   watch: {
     notification: {
       handler: function handler(payload) {
@@ -19898,6 +19898,182 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   mounted: function mounted() {
     this.keepStoreSynced();
   }
+});
+
+/***/ }),
+
+/***/ 734:
+/*!*************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/account.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vuex */ 629);
+/* harmony import */ var _config__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @config */ 4040);
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  data: function data() {
+    return {
+      apiKey: null,
+      apiKeyEditButtonText: 'Edit',
+      isApiKeyEditable: false
+    };
+  },
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(['isLoading'])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapState)(['database', 'databaseRef', 'user'])),
+  watch: {
+    isApiKeyEditable: {
+      handler: function handler(editable) {
+        if (editable) this.$refs.apiKey.focus();else {
+          this.apiKey = this.database.apiKey;
+          this.$refs.apiKey.blur();
+        }
+      }
+    }
+  },
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapActions)(['fetchHighLevelAPI'])), {}, {
+    toggleApiKeyEditButton: function toggleApiKeyEditButton() {
+      this.isApiKeyEditable = !this.isApiKeyEditable;
+      this.apiKeyEditButtonText = this.isApiKeyEditable ? "Close" : "Edit";
+    },
+    updateLocalUser: function updateLocalUser(event) {
+      this.apiKey = event.target.value;
+    },
+    validateForm: function validateForm() {
+      var _this = this;
+
+      console.log(this.apiKey);
+      if (this.apiKey === this.database.apiKey) return;
+      this.$store.commit('setState', 'loading');
+      var APIRegex = /^([a-z0-9]{8})(-[a-z0-9]{4}){3}-([a-z0-9]{12})$/i;
+
+      if (APIRegex.exec(this.apiKey) !== null) {
+        this.fetchHighLevelAPI({
+          type: 'post',
+          url: 'https://rest.gohighlevel.com/v1/custom-fields/',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': "Bearer ".concat(this.apiKey)
+          },
+          data: JSON.stringify({
+            name: 'FB Group Name',
+            dataType: 'TEXT'
+          })
+        }).then( /*#__PURE__*/function () {
+          var _ref = _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee(response) {
+            return regeneratorRuntime.wrap(function _callee$(_context) {
+              while (1) {
+                switch (_context.prev = _context.next) {
+                  case 0:
+                    if (response) {
+                      _context.next = 2;
+                      break;
+                    }
+
+                    return _context.abrupt("return");
+
+                  case 2:
+                    _context.next = 4;
+                    return _this.databaseRef.set({
+                      apiKey: _this.apiKey,
+                      FBGroupCFID: response.id
+                    }).then(function () {
+                      _this.setNotification('success', {
+                        message: _config__WEBPACK_IMPORTED_MODULE_1__.default.messages.API_KEY_UPDATED,
+                        onClosing: function onClosing() {
+                          window.location.reload();
+                        }
+                      });
+                    });
+
+                  case 4:
+                  case "end":
+                    return _context.stop();
+                }
+              }
+            }, _callee);
+          }));
+
+          return function (_x) {
+            return _ref.apply(this, arguments);
+          };
+        }())["catch"](function (error) {
+          if (!!error.response) {
+            _this.setNotification('error', {
+              message: error.message
+            });
+          }
+        })["finally"](function () {
+          return _this.toggleApiKeyEditButton();
+        });
+      } else {
+        this.setNotification('error', {
+          message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.INVALID_API_KEY
+        });
+      }
+    },
+    setNotification: function setNotification(type, options) {
+      this.$store.commit('setState', '');
+      this.$store.commit('setNotification', {
+        type: type,
+        options: options
+      });
+    }
+  })
 });
 
 /***/ }),
@@ -20060,15 +20236,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ 144);
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ 8345);
-/* harmony import */ var _components_dashboard__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/dashboard */ 5728);
+/* harmony import */ var _components_account__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/account */ 405);
 
+ // import dashboard from './components/dashboard';
 
 
 vue__WEBPACK_IMPORTED_MODULE_0__.default.use(vue_router__WEBPACK_IMPORTED_MODULE_1__.default);
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__.default({
   routes: [{
     path: '/',
-    component: _components_dashboard__WEBPACK_IMPORTED_MODULE_2__.default
+    component: _components_account__WEBPACK_IMPORTED_MODULE_2__.default
   }],
   linkExactActiveClass: 'is-active'
 });
@@ -20103,24 +20280,35 @@ var actions = {
   fetchHighLevelAPI: function fetchHighLevelAPI(_ref, payload) {
     _objectDestructuringEmpty(_ref);
 
-    return axios__WEBPACK_IMPORTED_MODULE_0___default()({
-      method: payload.type,
-      url: payload.url,
-      headers: payload.headers,
-      data: payload.data
-    }).then(function (res) {
-      return !!res ? res.data : null;
-    })["catch"](function (error) {
-      if (_config__WEBPACK_IMPORTED_MODULE_2__.default.isDebugMode) console.log(error); // if(error.response) {
-      //     let msg = "";
-      //     if(error.response.data.msg) {
-      //         console.log(error.response.data.msg)
-      //         if(error.response.data.msg === config.config.errors.highLevel.INVALID_API_KEY) {
-      //             msg = config.errors.INVALID_API_KEY
-      //         } else msg = config.errors.DATA_FETCH_ERROR
-      //     }
-      //     this.user.currentAction = msg
-      // } else this.user.currentAction = config.errors.DATA_FETCH_ERROR
+    return new Promise(function (resolve, reject) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default()({
+        method: payload.type,
+        url: payload.url,
+        headers: payload.headers,
+        data: payload.data
+      }).then(function (res) {
+        resolve(!!res ? res.data : null);
+      })["catch"](function (error) {
+        if (_config__WEBPACK_IMPORTED_MODULE_2__.default.isDebugMode) console.log(error);
+
+        if (error.response) {
+          var message = "";
+
+          if (error.response.data.msg) {
+            if (error.response.data.msg === _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.highLevel.INVALID_API_KEY) {
+              message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.INVALID_API_KEY;
+            } else message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.DATA_FETCH_ERROR;
+          }
+
+          reject({
+            response: 401,
+            message: message
+          });
+        } else reject({
+          response: 401,
+          message: _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.DATA_FETCH_ERROR
+        });
+      });
     });
   },
   keepStoreSynced: function keepStoreSynced(_ref2) {
@@ -20138,10 +20326,10 @@ var actions = {
         commit('setDatabaseRef', usersRef);
         state.databaseRef.on('value', function (snapshot) {
           commit('setDatabase', snapshot.val());
-          if (!!state.database && state.database.config.apiKey) dispatch('getDataFromHighLevel');else commit('setState', 'loaded');
+          if (!!state.database && state.database.apiKey) dispatch('getDataFromHighLevel');else commit('setDataLoading', true);
         });
       } else {
-        commit('setState');
+        commit('setState', '');
         commit('setMessage', _config__WEBPACK_IMPORTED_MODULE_2__.default.messages.LOGIN_REQUIRED);
         state.databaseRef.off();
         commit('setDatabaseRef', null);
@@ -20153,20 +20341,24 @@ var actions = {
         dispatch = _ref3.dispatch,
         commit = _ref3.commit;
     commit('setMessage', 'Fetching Data from HelloWare...');
-    commit('setNotification', {
-      type: 'error',
-      options: {
-        title: 'Hyo',
-        message: 'Blah...',
-        onClosing: function onClosing() {
-          commit('setNotification', null);
-        }
+    dispatch('fetchHighLevelAPI', {
+      type: 'get',
+      url: 'https://rest.gohighlevel.com/v1/custom-fields/',
+      headers: {
+        Authorization: "Bearer ".concat(state.database.apiKey)
       }
-    }); // axios
-
-    console.log("Getting data");
-    commit('setState', 'loaded');
-    commit('setMessage');
+    }).then(function (response) {
+      commit('setDataLoading', true);
+      commit('setMessage');
+      console.log(response);
+    })["catch"](function (error) {}); // commit('setNotification', {
+    //     type: 'error',
+    //     options: {
+    //         title: 'byo',
+    //         message: 'Blah...',
+    //         onClosing: function () {commit('setNotification', null)}
+    //     }
+    // })
   },
   notify: function notify(_ref4, payload) {
     var commit = _ref4.commit;
@@ -20193,15 +20385,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
+/* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @utils */ 8903);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
 
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
 
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
+
 var getters = {
-  isDataLoaded: function isDataLoaded(state) {
-    return state.currentState === 'loaded';
+  apiKey: function apiKey(state) {
+    return !!state.database ? state.database.apiKey : null;
   },
   isLoading: function isLoading(state) {
     return state.currentState === 'loading';
@@ -20210,11 +20404,11 @@ var getters = {
     return !!state.user;
   },
   notification: function notification(state) {
-    if (!!state.notification) {
+    if (!!state.notification && !state.notification.options.title) {
       return {
         type: state.notification.type,
         options: _objectSpread(_objectSpread({}, state.notification.options), {}, {
-          title: state.notification.options.title ? state.notification.options.title : state.notification.type
+          title: (0,_utils__WEBPACK_IMPORTED_MODULE_0__.capitalize)(state.notification.options.type)
         })
       };
     } else return state.notification;
@@ -20255,6 +20449,7 @@ var initialState = function initialState() {
     currentState: '',
     database: null,
     databaseRef: null,
+    isDataLoaded: false,
     message: '',
     notification: null,
     user: null
@@ -20288,6 +20483,10 @@ var mutations = {
   setDatabaseRef: function setDatabaseRef(state, ref) {
     state.databaseRef = ref;
   },
+  setDataLoading: function setDataLoading(state, payload) {
+    state.currentState = '';
+    state.isDataLoaded = payload;
+  },
   setMessage: function setMessage(state) {
     var message = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
     state.message = message;
@@ -20295,12 +20494,14 @@ var mutations = {
   setNotification: function setNotification(state, payload) {
     state.notification = payload;
   },
-  setState: function setState(state) {
-    var payload = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+  setState: function setState(state, payload) {
     state.currentState = payload;
   },
   setUser: function setUser(state, userData) {
     state.user = userData;
+  },
+  updateApiKey: function updateApiKey(state, newApiKey) {
+    state.database.apiKey = newApiKey;
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (mutations);
@@ -20362,6 +20563,145 @@ var signOut = function signOut() {
   signIn: signIn,
   signOut: signOut
 });
+
+/***/ }),
+
+/***/ 9452:
+/*!****************************!*\
+  !*** ./src/utils/error.js ***!
+  \****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "getErrorByCode": () => (/* binding */ getErrorByCode),
+/* harmony export */   "getFirebaseErrorMessage": () => (/* binding */ getFirebaseErrorMessage),
+/* harmony export */   "isErrorExists": () => (/* binding */ isErrorExists)
+/* harmony export */ });
+/* harmony import */ var _config_errors__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @config/errors */ 3088);
+/* harmony import */ var _config_errors__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_config_errors__WEBPACK_IMPORTED_MODULE_0__);
+
+
+var isErrorExists = function isErrorExists(array, error) {
+  return array.some(function (each) {
+    return each.code === error.code;
+  });
+};
+
+var getErrorByCode = function getErrorByCode(code) {
+  if (!['INVALID_NAME', "INVALID_EMAIL", "INVALID_PASSWORD", "FIREBASE_AUTH_ERROR"].includes(code)) return;
+  var foundError = this.errors.find(function (error) {
+    return error.code === code;
+  });
+  return foundError ? foundError.message : "";
+};
+
+var getFirebaseErrorMessage = function getFirebaseErrorMessage(error) {
+  var firebaseErrors = {
+    "auth/invalid-email": (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().INVALID_EMAIL),
+    "auth/user-disabled": (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().USER_DISABLED),
+    "auth/user-not-found": (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().USER_NOT_FOUND),
+    "auth/wrong-password": (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().WRONG_PASSWORD),
+    "auth/email-already-in-use": (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().EMAIL_ALREADY_IN_USE)
+  };
+  return firebaseErrors[error.code] ? firebaseErrors[error.code] : (_config_errors__WEBPACK_IMPORTED_MODULE_0___default().UNKNOWN_ERROR);
+};
+
+
+
+/***/ }),
+
+/***/ 8903:
+/*!****************************!*\
+  !*** ./src/utils/index.js ***!
+  \****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "getErrorByCode": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.getErrorByCode),
+/* harmony export */   "getFirebaseErrorMessage": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.getFirebaseErrorMessage),
+/* harmony export */   "isErrorExists": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.isErrorExists),
+/* harmony export */   "isObjectEmpty": () => (/* reexport safe */ _object__WEBPACK_IMPORTED_MODULE_1__.isObjectEmpty),
+/* harmony export */   "capitalize": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.capitalize),
+/* harmony export */   "isEmailValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isEmailValid),
+/* harmony export */   "isPasswordValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isPasswordValid)
+/* harmony export */ });
+/* harmony import */ var _error__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./error */ 9452);
+/* harmony import */ var _object__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./object */ 6250);
+/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 531);
+/* harmony import */ var _validators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./validators */ 3635);
+// All utils in one place
+
+
+
+
+
+/***/ }),
+
+/***/ 6250:
+/*!*****************************!*\
+  !*** ./src/utils/object.js ***!
+  \*****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "isObjectEmpty": () => (/* binding */ isObjectEmpty)
+/* harmony export */ });
+var isObjectEmpty = function isObjectEmpty(object) {
+  return Object.keys(object).length === 0 && object.constructor === Object;
+};
+
+
+
+/***/ }),
+
+/***/ 531:
+/*!*****************************!*\
+  !*** ./src/utils/string.js ***!
+  \*****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "capitalize": () => (/* binding */ capitalize)
+/* harmony export */ });
+var capitalize = function capitalize(string) {
+  if (typeof string !== 'string') return '';
+  return string.charAt(0).toUpperCase() + string.slice(1);
+};
+
+
+
+/***/ }),
+
+/***/ 3635:
+/*!*********************************!*\
+  !*** ./src/utils/validators.js ***!
+  \*********************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "isEmailValid": () => (/* binding */ isEmailValid),
+/* harmony export */   "isPasswordValid": () => (/* binding */ isPasswordValid)
+/* harmony export */ });
+var isEmailValid = function isEmailValid(email) {
+  var regex = /[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g;
+  return regex.test(email);
+};
+
+var isPasswordValid = function isPasswordValid(password) {
+  return /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/g.test(password);
+};
+
+
 
 /***/ }),
 
@@ -22498,10 +22838,10 @@ component.options.__file = "src/options/components/App.vue"
 
 /***/ }),
 
-/***/ 5728:
-/*!**********************************************!*\
-  !*** ./src/options/components/dashboard.vue ***!
-  \**********************************************/
+/***/ 405:
+/*!********************************************!*\
+  !*** ./src/options/components/account.vue ***!
+  \********************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -22509,18 +22849,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./dashboard.vue?vue&type=template&id=0ed6a205& */ 2193);
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ 1900);
+/* harmony import */ var _account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./account.vue?vue&type=template&id=1818a144& */ 225);
+/* harmony import */ var _account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./account.vue?vue&type=script&lang=js& */ 66);
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ 1900);
 
-var script = {}
+
+
 
 
 /* normalize component */
 ;
-var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_1__.default)(
-  script,
-  _dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__.render,
-  _dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__.default)(
+  _account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__.default,
+  _account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.render,
+  _account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
   false,
   null,
   null,
@@ -22530,7 +22872,7 @@ var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__
 
 /* hot reload */
 if (false) { var api; }
-component.options.__file = "src/options/components/dashboard.vue"
+component.options.__file = "src/options/components/account.vue"
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
 
 /***/ }),
@@ -22590,6 +22932,22 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ 66:
+/*!*********************************************************************!*\
+  !*** ./src/options/components/account.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./account.vue?vue&type=script&lang=js& */ 734);
+ /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__.default); 
+
+/***/ }),
+
 /***/ 145:
 /*!*********************************************************************!*\
   !*** ./src/options/components/sidebar.vue?vue&type=script&lang=js& ***!
@@ -22636,19 +22994,19 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ 2193:
-/*!*****************************************************************************!*\
-  !*** ./src/options/components/dashboard.vue?vue&type=template&id=0ed6a205& ***!
-  \*****************************************************************************/
+/***/ 225:
+/*!***************************************************************************!*\
+  !*** ./src/options/components/account.vue?vue&type=template&id=1818a144& ***!
+  \***************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "render": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__.render),
-/* harmony export */   "staticRenderFns": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */   "render": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   "staticRenderFns": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
 /* harmony export */ });
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_dashboard_vue_vue_type_template_id_0ed6a205___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./dashboard.vue?vue&type=template&id=0ed6a205& */ 6097);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./account.vue?vue&type=template&id=1818a144& */ 154);
 
 
 /***/ }),
@@ -22714,10 +23072,10 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ 6097:
-/*!********************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/dashboard.vue?vue&type=template&id=0ed6a205& ***!
-  \********************************************************************************************************************************************************************************************************************/
+/***/ 154:
+/*!******************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/account.vue?vue&type=template&id=1818a144& ***!
+  \******************************************************************************************************************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -22730,9 +23088,138 @@ var render = function() {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _c("div", [_vm._v("\n    Coming Soon!\n")])
+  return _c("div", { staticClass: "p-4" }, [
+    _vm._m(0),
+    _vm._v(" "),
+    _c(
+      "form",
+      {
+        staticClass: "py-4",
+        on: {
+          submit: function($event) {
+            $event.preventDefault()
+            return _vm.validateForm($event)
+          }
+        }
+      },
+      [
+        _c("div", { staticClass: "columns" }, [
+          _c("div", { staticClass: "column" }, [
+            _c("div", { staticClass: "field" }, [
+              _c("label", { staticClass: "label" }, [
+                _c("span", [_vm._v("E-mail")]),
+                _vm._v(" "),
+                _c("div", { staticClass: "control mt-2" }, [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.user.email,
+                        expression: "user.email"
+                      }
+                    ],
+                    staticClass: "input",
+                    attrs: { type: "email", readonly: "" },
+                    domProps: { value: _vm.user.email },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(_vm.user, "email", $event.target.value)
+                      }
+                    }
+                  })
+                ])
+              ])
+            ])
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "column" }, [
+            _c("div", { staticClass: "field" }, [
+              _c("label", { staticClass: "label" }, [
+                _c("span", [_vm._v("HelloWare API Key")]),
+                _vm._v(" "),
+                _c("div", { staticClass: "control mt-2" }, [
+                  _c("input", {
+                    ref: "apiKey",
+                    staticClass: "input",
+                    attrs: {
+                      type: "text",
+                      name: "apiKey",
+                      placeholder: "Your HelloWare API Key goes here...",
+                      readonly: !_vm.isApiKeyEditable
+                    },
+                    domProps: { value: _vm.database.apiKey },
+                    on: {
+                      input: function($event) {
+                        return _vm.updateLocalUser($event)
+                      }
+                    }
+                  })
+                ])
+              ])
+            ])
+          ])
+        ]),
+        _vm._v(" "),
+        _c("div", { staticClass: "columns" }, [
+          _c("div", { staticClass: "column has-text-right" }, [
+            _vm.database.apiKey
+              ? _c(
+                  "button",
+                  {
+                    staticClass:
+                      "button is-small is-success has-background-success-dark",
+                    attrs: { type: "button" }
+                  },
+                  [_vm._v("Verified")]
+                )
+              : _vm._e(),
+            _vm._v(" "),
+            _vm.isApiKeyEditable
+              ? _c(
+                  "button",
+                  {
+                    class: [
+                      "button",
+                      "is-small",
+                      "is-link",
+                      "ml-2",
+                      { "is-loading": _vm.isLoading }
+                    ],
+                    attrs: {
+                      type: "submit",
+                      disabled: _vm.apiKey === _vm.database.apiKey
+                    }
+                  },
+                  [_vm._v("Save")]
+                )
+              : _vm._e(),
+            _vm._v(" "),
+            _c("button", {
+              staticClass: "button is-link is-small ml-2",
+              attrs: { type: "button" },
+              domProps: { textContent: _vm._s(_vm.apiKeyEditButtonText) },
+              on: { click: _vm.toggleApiKeyEditButton }
+            })
+          ])
+        ])
+      ]
+    )
+  ])
 }
-var staticRenderFns = []
+var staticRenderFns = [
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "py-4 has-text-centered" }, [
+      _c("div", { staticClass: "subtitle" }, [_vm._v("Account Info")])
+    ])
+  }
+]
 render._withStripped = true
 
 
@@ -22760,21 +23247,11 @@ var render = function() {
       "ul",
       { staticClass: "menu-list" },
       [
-        _c(
-          "li",
-          [_c("router-link", { attrs: { to: "/" } }, [_vm._v("DashBoard")])],
-          1
-        ),
-        _vm._v(" "),
         _vm._m(0),
         _vm._v(" "),
         _c(
           "li",
-          [
-            _c("router-link", { attrs: { to: "/account" } }, [
-              _vm._v("Account")
-            ])
-          ],
+          [_c("router-link", { attrs: { to: "/" } }, [_vm._v("Account")])],
           1
         ),
         _vm._v(" "),

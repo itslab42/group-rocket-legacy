@@ -1,11 +1,11 @@
 <template>
     <aside class='column menu is-one-third'>
         <ul class='menu-list'>
-            <li><router-link to="/">DashBoard</router-link></li>
+<!--            <li><router-link to="/">DashBoard</router-link></li>-->
             <div class='menu-label'>
                 <div>Account</div>
             </div>
-            <li><router-link to="/account">Account</router-link></li>
+            <li><router-link to="/">Account</router-link></li>
             <div class='menu-label'>
                 <span>Groups</span>
             </div>

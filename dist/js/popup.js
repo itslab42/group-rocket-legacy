@@ -18944,13 +18944,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "getFirebaseErrorMessage": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.getFirebaseErrorMessage),
 /* harmony export */   "isErrorExists": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.isErrorExists),
 /* harmony export */   "isObjectEmpty": () => (/* reexport safe */ _object__WEBPACK_IMPORTED_MODULE_1__.isObjectEmpty),
-/* harmony export */   "isEmailValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_2__.isEmailValid),
-/* harmony export */   "isPasswordValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_2__.isPasswordValid)
+/* harmony export */   "capitalize": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.capitalize),
+/* harmony export */   "isEmailValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isEmailValid),
+/* harmony export */   "isPasswordValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isPasswordValid)
 /* harmony export */ });
 /* harmony import */ var _error__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./error */ 9452);
 /* harmony import */ var _object__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./object */ 6250);
-/* harmony import */ var _validators__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./validators */ 3635);
+/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 531);
+/* harmony import */ var _validators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./validators */ 3635);
 // All utils in one place
+
 
 
 
@@ -18970,6 +18973,26 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 var isObjectEmpty = function isObjectEmpty(object) {
   return Object.keys(object).length === 0 && object.constructor === Object;
+};
+
+
+
+/***/ }),
+
+/***/ 531:
+/*!*****************************!*\
+  !*** ./src/utils/string.js ***!
+  \*****************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "capitalize": () => (/* binding */ capitalize)
+/* harmony export */ });
+var capitalize = function capitalize(string) {
+  if (typeof string !== 'string') return '';
+  return string.charAt(0).toUpperCase() + string.slice(1);
 };
 
 

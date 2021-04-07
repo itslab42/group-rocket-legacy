@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import sidebar from './sidebar'
 
 export default {
@@ -24,7 +24,8 @@ export default {
         message: function () {
             return this.$store.state.message
         },
-        ...mapGetters(['isDataLoaded', 'isLoading', 'isUserAuth', 'notification', 'user'])
+        ...mapState(['isDataLoaded']),
+        ...mapGetters(['isLoading', 'isUserAuth', 'notification'])
     },
     watch: {
         notification: {
