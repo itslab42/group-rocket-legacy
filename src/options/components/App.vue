@@ -1,14 +1,9 @@
 <template>
     <div class='container'>
-        <div class='columns hg-column' v-if="isUserAuth">
+        <div class='columns hg-column' v-if="isUserAuth && isDataLoaded">
             <sidebar></sidebar>
             <div class='column content'>
                 <router-view></router-view>
-<!--                <account :user.sync="user" v-if="user.activeTab === 'Account'"></account>-->
-<!--                <settings :user.sync="user" v-if="user.activeTab === 'General Settings'"></settings>-->
-<!--                <div v-for="group in user.groups">-->
-<!--                    <group :group.sync="group" :fields="user.fields" :database="user.databaseRef" v-if="user.activeTab === group.name"></group>-->
-<!--                </div>-->
             </div>
         </div>
         <div class='hg-container' v-else>
@@ -29,15 +24,23 @@ export default {
         message: function () {
             return this.$store.state.message
         },
-        ...mapGetters(['isLoading', 'isUserAuth', 'user'])
+        ...mapGetters(['isDataLoaded', 'isLoading', 'isUserAuth', 'notification', 'user'])
+    },
+    watch: {
+        notification: {
+            handler(payload) {
+                if(!!payload) {
+                    this.notify(payload)
+                }
+            }
+        }
     },
     methods: {
-        ...mapActions(['keepStoreSynced', 'getDataFromHighLevel'])
+        ...mapActions(['keepStoreSynced', 'getDataFromHighLevel', 'notify'])
     },
     components: {sidebar},
     mounted() {
         this.keepStoreSynced()
-        this.getDataFromHighLevel()
     }
 }
 </script>

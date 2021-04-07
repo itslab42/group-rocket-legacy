@@ -18554,14 +18554,6 @@ var config = {
     update: "GRPUpdater",
     uninstall: "goodbye"
   },
-  userDefaults: {
-    uid: null,
-    displayName: null,
-    email: null,
-    photoURL: null,
-    emailVerified: false,
-    isLoggedIn: false
-  },
   errors: (_errors__WEBPACK_IMPORTED_MODULE_1___default()),
   messages: (_message__WEBPACK_IMPORTED_MODULE_0___default()),
   emailVerificationTimeInterval: 120

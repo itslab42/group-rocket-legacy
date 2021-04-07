@@ -33,14 +33,6 @@ const config = {
         update: "GRPUpdater",
         uninstall: "goodbye"
     },
-    userDefaults: {
-        uid: null,
-        displayName: null,
-        email: null,
-        photoURL: null,
-        emailVerified: false,
-        isLoggedIn: false
-    },
     errors: errors,
     messages: messages,
     emailVerificationTimeInterval: 120

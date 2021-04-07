@@ -8,12 +8,12 @@ Vue.use(Vuex)
 
 const initialState = () => {
     return {
-        // errors: [],
         currentState: '',
-        message: '',
-        user: null,
         database: null,
-        databaseRef: null
+        databaseRef: null,
+        message: '',
+        notification: null,
+        user: null
     }
 }
 
