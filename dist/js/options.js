@@ -19902,6 +19902,414 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /***/ }),
 
+/***/ 957:
+/*!************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/_modal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vuex */ 629);
+/* harmony import */ var _config__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @config */ 4040);
+/* harmony import */ var _utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @utils */ 8903);
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  data: function data() {
+    return {
+      modalData: {
+        name: null,
+        URL: null
+      }
+    };
+  },
+  computed: _objectSpread(_objectSpread({
+    modalOptions: function modalOptions() {
+      return this.$store.state.modal.options;
+    }
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(['apiKey', 'isLoading'])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapState)(['databaseRef'])),
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapActions)({
+    closeModal: 'modal/closeModal',
+    getDataFromHL: 'getDataFromHighLevel',
+    fetchHLAPI: 'fetchHighLevelAPI'
+  })), {}, {
+    modalAction: function modalAction() {
+      var _this = this;
+
+      switch (this.modalOptions.action) {
+        case 'insert':
+          if (this.modalOptions.target === 'Field') {
+            this.$store.commit('setState', 'loading');
+            var formData = JSON.stringify({
+              name: "".concat(this.modalData.name),
+              dataType: "TEXT"
+            });
+            this.fetchHLAPI({
+              type: 'post',
+              url: 'https://rest.gohighlevel.com/v1/custom-fields/',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': "Bearer ".concat(this.apiKey)
+              },
+              data: formData
+            }).then( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee() {
+              return regeneratorRuntime.wrap(function _callee$(_context) {
+                while (1) {
+                  switch (_context.prev = _context.next) {
+                    case 0:
+                      _context.next = 2;
+                      return _this.getDataFromHL();
+
+                    case 2:
+                      _this.closeModal();
+
+                    case 3:
+                    case "end":
+                      return _context.stop();
+                  }
+                }
+              }, _callee);
+            })))["catch"](function (error) {
+              _this.$store.commit('setNotification', {
+                type: 'error',
+                options: {
+                  message: "".concat(error.message, " (").concat(error.response, ")")
+                }
+              });
+            })["finally"](function () {
+              return _this.$store.commit('setState', '');
+            });
+          } else if (this.modalOptions.target === 'Group') {
+            this.$store.commit('setState', 'loading');
+            this.modalData.id = new Date().getTime();
+            this.databaseRef.child('groups').child("".concat(this.modalData.id)).set({
+              id: this.modalData.id,
+              name: this.modalData.name,
+              URL: this.modalData.URL,
+              settings: {
+                groupTag: (0,_utils__WEBPACK_IMPORTED_MODULE_2__.createGroupTag)(this.modalData.name),
+                questions: [{
+                  name: "",
+                  _id: ""
+                }, {
+                  name: "",
+                  _id: ""
+                }, {
+                  name: "",
+                  _id: ""
+                }]
+              }
+            }).then(function () {
+              return _this.closeModal();
+            })["catch"](function () {
+              _this.$store.commit('setNotification', {
+                type: 'error',
+                options: {
+                  message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
+                }
+              });
+            })["finally"](function () {
+              return _this.$store.commit('setState', '');
+            });
+          }
+
+          break;
+
+        case 'edit':
+          break;
+
+        case 'delete':
+          break;
+      }
+    },
+    validateForm: function validateForm() {
+      if (this.modalOptions.action === "insert" || this.modalOptions.action === "edit") {
+        var message = "";
+
+        switch (this.modalOptions.target) {
+          case "Group":
+            var regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
+            var URL = regex.exec(this.modalData.URL);
+            if (!!URL) this.modalData.URL = URL[0];else message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.INVALID_URL;
+            break;
+
+          case "Field":
+            if ((0,_utils__WEBPACK_IMPORTED_MODULE_2__.isFieldNameInvalid)(this.modalData.name)) message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.RESTRICTED_FIELD_NAME;
+            break;
+        }
+
+        if (message !== "") {
+          this.$store.commit('setNotification', {
+            type: 'error',
+            options: {
+              message: message
+            }
+          });
+        } else this.modalAction();
+      } else this.modalAction();
+    },
+    modalaction: function modalaction(data) {
+      var _this2 = this;
+
+      if (!data.action && !data.options.id) return;
+
+      switch (data.action) {
+        case "insert":
+          if (data.target === "Field") {
+            this.modal.isLoading = true;
+            var formData = JSON.stringify({
+              name: "".concat(data.options.name),
+              dataType: "TEXT"
+            });
+            this.fetchHighLevelAPI('post', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+              'Content-Type': 'application/json',
+              'Authorization': "Bearer ".concat(this.user.apiKey)
+            }, formData).then( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee2() {
+              return regeneratorRuntime.wrap(function _callee2$(_context2) {
+                while (1) {
+                  switch (_context2.prev = _context2.next) {
+                    case 0:
+                      _context2.next = 2;
+                      return _this2.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                        Authorization: "Bearer ".concat(_this2.user.apiKey)
+                      }).then(function (response) {
+                        _this2.user.fields = response && !_this2.isEmpty(response) ? response.customFields : [];
+                      })["catch"](function () {
+                        _this2.$root.$emit("notify", "error", {
+                          title: "Error",
+                          message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
+                        });
+                      })["finally"](function () {
+                        return _this2.modal.isLoading = _this2.modal.isActive = false;
+                      });
+
+                    case 2:
+                    case "end":
+                      return _context2.stop();
+                  }
+                }
+              }, _callee2);
+            })));
+          } else if (data.target === "Group") {
+            this.modal.isLoading = true;
+            data.options.id = new Date().getTime();
+            this.user.databaseRef.child('groups').child("".concat(data.options.id)).set({
+              id: data.options.id,
+              name: data.options.name,
+              URL: data.options.URL,
+              settings: {
+                googleSheetURL: "",
+                sendDataTo: "crm",
+                groupTag: this.createAcronym(data.options.name),
+                groupRules: false,
+                questions: [{
+                  name: "",
+                  _id: ""
+                }, {
+                  name: "",
+                  _id: ""
+                }, {
+                  name: "",
+                  _id: ""
+                }]
+              }
+            }).then(function () {
+              return _this2.updateGroups();
+            })["catch"](function () {
+              _this2.$root.$emit("notify", "error", {
+                title: "Error",
+                message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
+              });
+            })["finally"](function () {
+              return _this2.modal.isLoading = _this2.modal.isActive = false;
+            });
+          }
+
+          break;
+
+        case "edit":
+          if (data.target === "Field") {
+            this.modal.isLoading = true;
+
+            var _formData = JSON.stringify({
+              name: "".concat(data.options.name),
+              dataType: "TEXT"
+            });
+
+            this.fetchHighLevelAPI('put', "https://rest.gohighlevel.com/v1/custom-fields/".concat(data.options.id), {
+              'Content-Type': 'application/json',
+              'Authorization': "Bearer ".concat(this.user.apiKey)
+            }, _formData).then(function () {
+              _this2.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                Authorization: "Bearer ".concat(_this2.user.apiKey)
+              }).then(function (response) {
+                _this2.user.fields = response && !_this2.isEmpty(response) ? response.customFields : [];
+              }).then(function () {
+                return _this2.modal.isLoading = _this2.modal.isActive = false;
+              });
+            });
+          } else if (data.target === "Group") {
+            this.modal.isLoading = true;
+            this.user.databaseRef.child('groups').child("".concat(data.options.id)).update({
+              name: data.options.name,
+              URL: data.options.URL
+            }).then(function () {
+              return _this2.updateGroups();
+            })["catch"](function () {
+              _this2.$root.$emit("notify", "error", {
+                title: "Error",
+                message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
+              });
+            })["finally"](function () {
+              return _this2.modal.isLoading = _this2.modal.isActive = false;
+            });
+          }
+
+          break;
+
+        case "delete":
+          if (data.target === "Field") {
+            this.modal.isLoading = true;
+            this.fetchHighLevelAPI('delete', "https://rest.gohighlevel.com/v1/custom-fields/".concat(data.options.id), {
+              Authorization: "Bearer ".concat(this.user.apiKey)
+            }).then(function () {
+              _this2.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                Authorization: "Bearer ".concat(_this2.user.apiKey)
+              }).then(function (response) {
+                _this2.user.fields = response && !_this2.isEmpty(response) ? response.customFields : [];
+              }).then(function () {
+                return _this2.modal.isLoading = _this2.modal.isActive = false;
+              });
+            });
+          } else if (data.target === "Group") {
+            this.modal.isLoading = true;
+            this.user.databaseRef.child('groups').child("".concat(data.options.id)).remove().then(function () {
+              return _this2.updateGroups();
+            })["finally"](function () {
+              return _this2.modal.isLoading = _this2.modal.isActive = false;
+            });
+          }
+
+          break;
+      }
+    }
+  }),
+  mounted: function mounted() {
+    var _this3 = this;
+
+    if (!["delete", "edit", "insert"].includes(this.modalOptions.action)) this.closeModal(); // close modal on ESC
+
+    document.addEventListener('keyup', function (key) {
+      if (key.keyCode === 27) {
+        _this3.closeModal();
+      }
+    });
+  }
+});
+
+/***/ }),
+
 /***/ 734:
 /*!*************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib/index.js!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/account.vue?vue&type=script&lang=js& ***!
@@ -20078,6 +20486,126 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /***/ }),
 
+/***/ 1660:
+/*!*************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/general.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vuex */ 629);
+/* harmony import */ var _modal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_modal */ 379);
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  data: function data() {
+    return {};
+  },
+  computed: _objectSpread({
+    isModalActive: function isModalActive() {
+      return this.$store.state.modal.isActive;
+    }
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapState)(['userFields'])),
+  components: {
+    modal: _modal__WEBPACK_IMPORTED_MODULE_1__.default
+  },
+  methods: {
+    openModal: function openModal(type, target, targetID) {
+      this.$store.dispatch('modal/openModal');
+      this.$store.commit('modal/updateOptions', {
+        action: type,
+        target: target,
+        targetID: targetID ? targetID : null
+      });
+    }
+  },
+  mounted: function mounted() {
+    console.log(this.userFields);
+    console.log(this.isModalActive);
+  }
+});
+
+/***/ }),
+
 /***/ 9490:
 /*!*************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib/index.js!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/sidebar.vue?vue&type=script&lang=js& ***!
@@ -20128,7 +20656,8 @@ module.exports = {
     PORT_CLOSED: "The message port closed before a response was received."
   },
   highLevel: {
-    INVALID_API_KEY: "Api key is invalid."
+    INVALID_API_KEY: "Api key is invalid.",
+    UNAUTHORIZED: 'Unauthorized'
   },
   CONNECTION_FAILED: "Connection failed. Please check your internet",
   DATA_FETCH_ERROR: "Unable to fetch data. Try refreshing the page",
@@ -20140,8 +20669,10 @@ module.exports = {
   INVALID_NAME: 'Please enter a valid displayName.',
   INVALID_OAUTH_TOKEN: "Invalid OAuth Token. Please try again!",
   INVALID_PASSWORD: "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
+  INVALID_URL: 'Invalid Group URL. Please try again.',
   NO_API_KEY_FOUND: "No Api Key found. Please update your Api Key!",
-  No_GROUPS_FOUND: "No Groups Found. Add a group in dashboard!",
+  NO_GROUPS_FOUND: "No Groups Found. Add a group in dashboard!",
+  RESTRICTED_FIELD_NAME: 'Restricted or Invalid Custom Field Name. Please type a different name.',
   UNKNOWN_ERROR: "Something Went Wrong. Please try again!",
   USER_DISABLED: "Oops! Your account has been disabled by the administrator. Please contact support",
   USER_NOT_FOUND: "User not found.",
@@ -20236,9 +20767,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ 144);
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ 8345);
-/* harmony import */ var _components_account__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/account */ 405);
+/* harmony import */ var _components_account__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/account */ 9405);
+/* harmony import */ var _components_general__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/general */ 7410);
 
- // import dashboard from './components/dashboard';
+
 
 
 vue__WEBPACK_IMPORTED_MODULE_0__.default.use(vue_router__WEBPACK_IMPORTED_MODULE_1__.default);
@@ -20246,6 +20778,9 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__.default({
   routes: [{
     path: '/',
     component: _components_account__WEBPACK_IMPORTED_MODULE_2__.default
+  }, {
+    path: '/general',
+    component: _components_general__WEBPACK_IMPORTED_MODULE_3__.default
   }],
   linkExactActiveClass: 'is-active'
 });
@@ -20270,6 +20805,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var izitoast__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(izitoast__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _config__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @config */ 4040);
 /* harmony import */ var _services_firebase__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @services/firebase */ 8362);
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+
 function _objectDestructuringEmpty(obj) { if (obj == null) throw new TypeError("Cannot destructure undefined"); }
 
 
@@ -20295,13 +20834,23 @@ var actions = {
           var message = "";
 
           if (error.response.data.msg) {
-            if (error.response.data.msg === _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.highLevel.INVALID_API_KEY) {
-              message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.INVALID_API_KEY;
-            } else message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.DATA_FETCH_ERROR;
+            switch (error.response.data.msg) {
+              case _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.highLevel.INVALID_API_KEY:
+                message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.INVALID_API_KEY;
+                break;
+
+              case _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.highLevel.UNAUTHORIZED:
+                message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.highLevel.UNAUTHORIZED;
+                break;
+
+              default:
+                message = _config__WEBPACK_IMPORTED_MODULE_2__.default.errors.DATA_FETCH_ERROR;
+                break;
+            }
           }
 
           reject({
-            response: 401,
+            response: 403,
             message: message
           });
         } else reject({
@@ -20337,28 +20886,40 @@ var actions = {
     });
   },
   getDataFromHighLevel: function getDataFromHighLevel(_ref3) {
-    var state = _ref3.state,
-        dispatch = _ref3.dispatch,
-        commit = _ref3.commit;
-    commit('setMessage', 'Fetching Data from HelloWare...');
-    dispatch('fetchHighLevelAPI', {
-      type: 'get',
-      url: 'https://rest.gohighlevel.com/v1/custom-fields/',
-      headers: {
-        Authorization: "Bearer ".concat(state.database.apiKey)
-      }
-    }).then(function (response) {
-      commit('setDataLoading', true);
-      commit('setMessage');
-      console.log(response);
-    })["catch"](function (error) {}); // commit('setNotification', {
-    //     type: 'error',
-    //     options: {
-    //         title: 'byo',
-    //         message: 'Blah...',
-    //         onClosing: function () {commit('setNotification', null)}
-    //     }
-    // })
+    return _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee() {
+      var state, dispatch, commit;
+      return regeneratorRuntime.wrap(function _callee$(_context) {
+        while (1) {
+          switch (_context.prev = _context.next) {
+            case 0:
+              state = _ref3.state, dispatch = _ref3.dispatch, commit = _ref3.commit;
+              commit('setMessage', 'Fetching Data from HelloWare...');
+              _context.next = 4;
+              return dispatch('fetchHighLevelAPI', {
+                type: 'get',
+                url: 'https://rest.gohighlevel.com/v1/custom-fields/',
+                headers: {
+                  Authorization: "Bearer ".concat(state.database.apiKey)
+                }
+              }).then(function (response) {
+                commit('setDataLoading', true);
+                commit('setUserFields', response.customFields);
+              })["catch"](function (error) {
+                commit('setNotification', {
+                  type: 'error',
+                  message: error
+                });
+              })["finally"](function () {
+                return commit('setMessage');
+              });
+
+            case 4:
+            case "end":
+              return _context.stop();
+          }
+        }
+      }, _callee);
+    }))();
   },
   notify: function notify(_ref4, payload) {
     var commit = _ref4.commit;
@@ -20369,7 +20930,6 @@ var actions = {
     (izitoast__WEBPACK_IMPORTED_MODULE_1___default())[payload.type](payload.options);
   }
 };
-window.noty = (izitoast__WEBPACK_IMPORTED_MODULE_1___default());
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (actions);
 
 /***/ }),
@@ -20437,6 +20997,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _actions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./actions */ 4470);
 /* harmony import */ var _getters__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./getters */ 2607);
 /* harmony import */ var _mutations__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./mutations */ 8067);
+/* harmony import */ var _modules_modal__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./modules/modal */ 405);
+
 
 
 
@@ -20452,7 +21014,8 @@ var initialState = function initialState() {
     isDataLoaded: false,
     message: '',
     notification: null,
-    user: null
+    user: null,
+    userFields: null
   };
 };
 
@@ -20460,8 +21023,52 @@ var initialState = function initialState() {
   state: initialState(),
   mutations: _mutations__WEBPACK_IMPORTED_MODULE_4__.default,
   actions: _actions__WEBPACK_IMPORTED_MODULE_2__.default,
-  getters: _getters__WEBPACK_IMPORTED_MODULE_3__.default
+  getters: _getters__WEBPACK_IMPORTED_MODULE_3__.default,
+  modules: {
+    modal: _modules_modal__WEBPACK_IMPORTED_MODULE_5__.default
+  }
 }));
+
+/***/ }),
+
+/***/ 405:
+/*!**************************************************!*\
+  !*** ./src/options/store/modules/modal/index.js ***!
+  \**************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+var modal = {
+  namespaced: true,
+  state: {
+    isActive: false,
+    options: null
+  },
+  mutations: {
+    setModalState: function setModalState(state, payload) {
+      state.isActive = payload;
+    },
+    updateOptions: function updateOptions(state, options) {
+      state.options = options;
+    }
+  },
+  actions: {
+    openModal: function openModal(_ref) {
+      var commit = _ref.commit;
+      commit('setModalState', true);
+    },
+    closeModal: function closeModal(_ref2) {
+      var commit = _ref2.commit;
+      commit('setModalState', false);
+    }
+  },
+  getters: {}
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (modal);
 
 /***/ }),
 
@@ -20500,8 +21107,8 @@ var mutations = {
   setUser: function setUser(state, userData) {
     state.user = userData;
   },
-  updateApiKey: function updateApiKey(state, newApiKey) {
-    state.database.apiKey = newApiKey;
+  setUserFields: function setUserFields(state, fields) {
+    state.userFields = fields;
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (mutations);
@@ -20626,12 +21233,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "isErrorExists": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.isErrorExists),
 /* harmony export */   "isObjectEmpty": () => (/* reexport safe */ _object__WEBPACK_IMPORTED_MODULE_1__.isObjectEmpty),
 /* harmony export */   "capitalize": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.capitalize),
+/* harmony export */   "createGroupTag": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.createGroupTag),
 /* harmony export */   "isEmailValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isEmailValid),
+/* harmony export */   "isFieldNameInvalid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isFieldNameInvalid),
 /* harmony export */   "isPasswordValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isPasswordValid)
 /* harmony export */ });
 /* harmony import */ var _error__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./error */ 9452);
 /* harmony import */ var _object__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./object */ 6250);
-/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 531);
+/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 8531);
 /* harmony import */ var _validators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./validators */ 3635);
 // All utils in one place
 
@@ -20660,7 +21269,7 @@ var isObjectEmpty = function isObjectEmpty(object) {
 
 /***/ }),
 
-/***/ 531:
+/***/ 8531:
 /*!*****************************!*\
   !*** ./src/utils/string.js ***!
   \*****************************/
@@ -20669,11 +21278,16 @@ var isObjectEmpty = function isObjectEmpty(object) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "capitalize": () => (/* binding */ capitalize)
+/* harmony export */   "capitalize": () => (/* binding */ capitalize),
+/* harmony export */   "createGroupTag": () => (/* binding */ createGroupTag)
 /* harmony export */ });
 var capitalize = function capitalize(string) {
   if (typeof string !== 'string') return '';
   return string.charAt(0).toUpperCase() + string.slice(1);
+};
+
+var createGroupTag = function createGroupTag(string) {
+  return string.substring(0, 20).trim();
 };
 
 
@@ -20690,11 +21304,16 @@ var capitalize = function capitalize(string) {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "isEmailValid": () => (/* binding */ isEmailValid),
+/* harmony export */   "isFieldNameInvalid": () => (/* binding */ isFieldNameInvalid),
 /* harmony export */   "isPasswordValid": () => (/* binding */ isPasswordValid)
 /* harmony export */ });
 var isEmailValid = function isEmailValid(email) {
   var regex = /[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g;
   return regex.test(email);
+};
+
+var isFieldNameInvalid = function isFieldNameInvalid(field) {
+  return ["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender", null, ""].includes(field);
 };
 
 var isPasswordValid = function isPasswordValid(password) {
@@ -22838,7 +23457,46 @@ component.options.__file = "src/options/components/App.vue"
 
 /***/ }),
 
-/***/ 405:
+/***/ 379:
+/*!*******************************************!*\
+  !*** ./src/options/components/_modal.vue ***!
+  \*******************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./_modal.vue?vue&type=template&id=1e35310d& */ 67);
+/* harmony import */ var _modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_modal.vue?vue&type=script&lang=js& */ 837);
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ 1900);
+
+
+
+
+
+/* normalize component */
+;
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__.default)(
+  _modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__.default,
+  _modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__.render,
+  _modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "src/options/components/_modal.vue"
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
+
+/***/ }),
+
+/***/ 9405:
 /*!********************************************!*\
   !*** ./src/options/components/account.vue ***!
   \********************************************/
@@ -22849,8 +23507,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./account.vue?vue&type=template&id=1818a144& */ 225);
-/* harmony import */ var _account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./account.vue?vue&type=script&lang=js& */ 66);
+/* harmony import */ var _account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./account.vue?vue&type=template&id=1818a144& */ 4225);
+/* harmony import */ var _account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./account.vue?vue&type=script&lang=js& */ 9066);
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ 1900);
 
 
@@ -22873,6 +23531,45 @@ var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__
 /* hot reload */
 if (false) { var api; }
 component.options.__file = "src/options/components/account.vue"
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
+
+/***/ }),
+
+/***/ 7410:
+/*!********************************************!*\
+  !*** ./src/options/components/general.vue ***!
+  \********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./general.vue?vue&type=template&id=16954ece& */ 6374);
+/* harmony import */ var _general_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./general.vue?vue&type=script&lang=js& */ 2669);
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! !../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ 1900);
+
+
+
+
+
+/* normalize component */
+;
+var component = (0,_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__.default)(
+  _general_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__.default,
+  _general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__.render,
+  _general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns,
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "src/options/components/general.vue"
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (component.exports);
 
 /***/ }),
@@ -22932,7 +23629,23 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ 66:
+/***/ 837:
+/*!********************************************************************!*\
+  !*** ./src/options/components/_modal.vue?vue&type=script&lang=js& ***!
+  \********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./_modal.vue?vue&type=script&lang=js& */ 957);
+ /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__.default); 
+
+/***/ }),
+
+/***/ 9066:
 /*!*********************************************************************!*\
   !*** ./src/options/components/account.vue?vue&type=script&lang=js& ***!
   \*********************************************************************/
@@ -22945,6 +23658,22 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./account.vue?vue&type=script&lang=js& */ 734);
  /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__.default); 
+
+/***/ }),
+
+/***/ 2669:
+/*!*********************************************************************!*\
+  !*** ./src/options/components/general.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_general_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./general.vue?vue&type=script&lang=js& */ 1660);
+ /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_babel_loader_lib_index_js_node_modules_vue_loader_lib_index_js_vue_loader_options_general_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__.default); 
 
 /***/ }),
 
@@ -22994,7 +23723,24 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ 225:
+/***/ 67:
+/*!**************************************************************************!*\
+  !*** ./src/options/components/_modal.vue?vue&type=template&id=1e35310d& ***!
+  \**************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "render": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   "staticRenderFns": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */ });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_modal_vue_vue_type_template_id_1e35310d___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./_modal.vue?vue&type=template&id=1e35310d& */ 59);
+
+
+/***/ }),
+
+/***/ 4225:
 /*!***************************************************************************!*\
   !*** ./src/options/components/account.vue?vue&type=template&id=1818a144& ***!
   \***************************************************************************/
@@ -23006,7 +23752,24 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "render": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.render),
 /* harmony export */   "staticRenderFns": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
 /* harmony export */ });
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./account.vue?vue&type=template&id=1818a144& */ 154);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_account_vue_vue_type_template_id_1818a144___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./account.vue?vue&type=template&id=1818a144& */ 6154);
+
+
+/***/ }),
+
+/***/ 6374:
+/*!***************************************************************************!*\
+  !*** ./src/options/components/general.vue?vue&type=template&id=16954ece& ***!
+  \***************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "render": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__.render),
+/* harmony export */   "staticRenderFns": () => (/* reexport safe */ _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__.staticRenderFns)
+/* harmony export */ });
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_general_vue_vue_type_template_id_16954ece___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../node_modules/vue-loader/lib/index.js??vue-loader-options!./general.vue?vue&type=template&id=16954ece& */ 8534);
 
 
 /***/ }),
@@ -23072,7 +23835,161 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ 154:
+/***/ 59:
+/*!*****************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/_modal.vue?vue&type=template&id=1e35310d& ***!
+  \*****************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "render": () => (/* binding */ render),
+/* harmony export */   "staticRenderFns": () => (/* binding */ staticRenderFns)
+/* harmony export */ });
+var render = function() {
+  var _obj, _obj$1
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", { staticClass: "modal is-active" }, [
+    _c("div", { staticClass: "modal-background" }),
+    _vm._v(" "),
+    _vm.modalOptions.action === "insert"
+      ? _c("div", { staticClass: "modal-content box" }, [
+          _c("div", { staticClass: "container" }, [
+            _c("div", { staticClass: "columns" }, [
+              _c("div", { staticClass: "column has-text-centered" }, [
+                _vm._v("Add " + _vm._s(_vm.modalOptions.target))
+              ])
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "columns" }, [
+              _c("div", { staticClass: "column" }, [
+                _c("div", { staticClass: "field" }, [
+                  _c("label", { staticClass: "label" }, [
+                    _c("span", [_vm._v("Name")]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "control" }, [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.modalData.name,
+                            expression: "modalData.name"
+                          }
+                        ],
+                        staticClass: "input",
+                        domProps: { value: _vm.modalData.name },
+                        on: {
+                          input: function($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(_vm.modalData, "name", $event.target.value)
+                          }
+                        }
+                      })
+                    ])
+                  ])
+                ])
+              ]),
+              _vm._v(" "),
+              _vm.modalOptions.target === "Group"
+                ? _c("div", { staticClass: "column" }, [
+                    _c("div", { staticClass: "field" }, [
+                      _c("label", { staticClass: "label" }, [
+                        _c("span", [_vm._v("Link")]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "control" }, [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.modalData.URL,
+                                expression: "modalData.URL"
+                              }
+                            ],
+                            staticClass: "input",
+                            domProps: { value: _vm.modalData.URL },
+                            on: {
+                              input: function($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.modalData,
+                                  "URL",
+                                  $event.target.value
+                                )
+                              }
+                            }
+                          })
+                        ])
+                      ])
+                    ])
+                  ])
+                : _vm._e()
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "columns" }, [
+              _c("div", { staticClass: "column has-text-right" }, [
+                _c(
+                  "button",
+                  {
+                    class: [
+                      "button",
+                      "is-link",
+                      "is-small",
+                      { "is-loading": _vm.isLoading }
+                    ],
+                    on: {
+                      click: function($event) {
+                        return _vm.validateForm()
+                      }
+                    }
+                  },
+                  [_vm._v("Save")]
+                ),
+                _vm._v(" "),
+                _c(
+                  "button",
+                  {
+                    staticClass: "button is-white is-small",
+                    on: { click: _vm.closeModal }
+                  },
+                  [_vm._v("Cancel")]
+                )
+              ])
+            ])
+          ])
+        ])
+      : _vm._e(),
+    _vm._v(" "),
+     false
+      ? 0
+      : _vm._e(),
+    _vm._v(" "),
+     false
+      ? 0
+      : _vm._e(),
+    _vm._v(" "),
+    _c("button", {
+      staticClass: "modal-close is-large",
+      on: { click: _vm.closeModal }
+    })
+  ])
+}
+var staticRenderFns = []
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ 6154:
 /*!******************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/account.vue?vue&type=template&id=1818a144& ***!
   \******************************************************************************************************************************************************************************************************************/
@@ -23217,6 +24134,235 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "py-4 has-text-centered" }, [
       _c("div", { staticClass: "subtitle" }, [_vm._v("Account Info")])
+    ])
+  }
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ 8534:
+/*!******************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib/index.js??vue-loader-options!./src/options/components/general.vue?vue&type=template&id=16954ece& ***!
+  \******************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "render": () => (/* binding */ render),
+/* harmony export */   "staticRenderFns": () => (/* binding */ staticRenderFns)
+/* harmony export */ });
+var render = function() {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    { staticClass: "p-4" },
+    [
+      _vm._m(0),
+      _vm._v(" "),
+      !!_vm.userFields
+        ? _c("div", { staticClass: "py-4" }, [
+            _c("div", { staticClass: "mb-5" }, [
+              _c("div", { staticClass: "card" }, [
+                _c("header", { staticClass: "card-header" }, [
+                  _c(
+                    "div",
+                    { staticClass: "card-header-title HG-card-title" },
+                    [_vm._v("Custom Fields")]
+                  ),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "card-header-icon" }, [
+                    _c(
+                      "span",
+                      {
+                        staticClass: "button modal-button is-link is-small",
+                        on: {
+                          click: function($event) {
+                            return _vm.openModal("insert", "Field")
+                          }
+                        }
+                      },
+                      [_vm._v("Add Field")]
+                    )
+                  ])
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "card-content" }, [
+                  _c("table", { staticClass: "table" }, [
+                    !!_vm.userFields.length
+                      ? _c(
+                          "tbody",
+                          _vm._l(_vm.userFields, function(field) {
+                            return _c("tr", [
+                              _c("td", [_vm._v(_vm._s(field.name))]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "has-text-right" }, [
+                                _c(
+                                  "span",
+                                  {
+                                    staticClass: "icon HGicon",
+                                    on: {
+                                      click: function($event) {
+                                        return _vm.openModal(
+                                          "edit",
+                                          "Field",
+                                          field
+                                        )
+                                      }
+                                    }
+                                  },
+                                  [
+                                    _c(
+                                      "svg",
+                                      {
+                                        attrs: {
+                                          xmlns: "http://www.w3.org/2000/svg",
+                                          width: "24",
+                                          height: "24",
+                                          viewBox: "0 0 24 24",
+                                          fill: "none",
+                                          stroke: "currentColor",
+                                          "stroke-width": "2",
+                                          "stroke-linecap": "round",
+                                          "stroke-linejoin": "round"
+                                        }
+                                      },
+                                      [
+                                        _c("path", {
+                                          attrs: { d: "M12 20h9" }
+                                        }),
+                                        _c("path", {
+                                          attrs: {
+                                            d:
+                                              "M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                                          }
+                                        })
+                                      ]
+                                    )
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "span",
+                                  {
+                                    staticClass: "icon HGicon",
+                                    on: {
+                                      click: function($event) {
+                                        return _vm.openModal(
+                                          "delete",
+                                          "Field",
+                                          field
+                                        )
+                                      }
+                                    }
+                                  },
+                                  [
+                                    _c(
+                                      "svg",
+                                      {
+                                        attrs: {
+                                          xmlns: "http://www.w3.org/2000/svg",
+                                          width: "24",
+                                          height: "24",
+                                          viewBox: "0 0 24 24",
+                                          fill: "none",
+                                          stroke: "currentColor",
+                                          "stroke-width": "2",
+                                          "stroke-linecap": "round",
+                                          "stroke-linejoin": "round"
+                                        }
+                                      },
+                                      [
+                                        _c("polyline", {
+                                          attrs: { points: "3 6 5 6 21 6" }
+                                        }),
+                                        _c("path", {
+                                          attrs: {
+                                            d:
+                                              "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                                          }
+                                        }),
+                                        _c("line", {
+                                          attrs: {
+                                            x1: "10",
+                                            y1: "11",
+                                            x2: "10",
+                                            y2: "17"
+                                          }
+                                        }),
+                                        _c("line", {
+                                          attrs: {
+                                            x1: "14",
+                                            y1: "11",
+                                            x2: "14",
+                                            y2: "17"
+                                          }
+                                        })
+                                      ]
+                                    )
+                                  ]
+                                )
+                              ])
+                            ])
+                          }),
+                          0
+                        )
+                      : _c("tbody", [_c("tr", [_vm._v("No Records Found!")])])
+                  ])
+                ])
+              ])
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "card" }, [
+              _c("header", { staticClass: "card-header" }, [
+                _c("div", { staticClass: "card-header-title HG-card-title" }, [
+                  _vm._v("Your Groups")
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "card-header-icon" }, [
+                  _c(
+                    "span",
+                    {
+                      staticClass: "button modal-button is-link is-small",
+                      on: {
+                        click: function($event) {
+                          return _vm.openModal("insert", "Group")
+                        }
+                      }
+                    },
+                    [_vm._v("Add Group")]
+                  )
+                ])
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "card-content" }, [
+                _c("table", { staticClass: "table" }, [
+                   false
+                    ? 0
+                    : _c("tbody", [_c("tr", [_vm._v("No Groups Found!")])])
+                ])
+              ])
+            ])
+          ])
+        : _vm._e(),
+      _vm._v(" "),
+      _vm.isModalActive ? _c("modal") : _vm._e()
+    ],
+    1
+  )
+}
+var staticRenderFns = [
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "py-4 has-text-centered" }, [
+      _c("div", { staticClass: "subtitle" }, [_vm._v("Settings")])
     ])
   }
 ]

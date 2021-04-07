@@ -21,8 +21,8 @@ const mutations = {
     setUser(state, userData) {
         state.user = userData
     },
-    updateApiKey(state, newApiKey) {
-        state.database.apiKey = newApiKey
+    setUserFields(state, fields) {
+        state.userFields = fields
     }
 };
 

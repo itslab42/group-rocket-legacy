@@ -18,11 +18,21 @@ const actions = {
                 if(error.response) {
                     let message = "";
                     if(error.response.data.msg) {
-                        if(error.response.data.msg === config.errors.highLevel.INVALID_API_KEY) {
-                            message = config.errors.INVALID_API_KEY
-                        } else message = config.errors.DATA_FETCH_ERROR
+                        switch (error.response.data.msg) {
+                            case config.errors.highLevel.INVALID_API_KEY:
+                                message = config.errors.INVALID_API_KEY
+                                break;
+
+                            case config.errors.highLevel.UNAUTHORIZED:
+                                message = config.errors.highLevel.UNAUTHORIZED
+                                break;
+
+                            default:
+                                message = config.errors.DATA_FETCH_ERROR
+                                break;
+                        }
                     }
-                    reject({response: 401, message: message})
+                    reject({response: 403, message: message})
                 } else reject({response: 401, message: config.errors.DATA_FETCH_ERROR})
             })
         })
@@ -49,9 +59,9 @@ const actions = {
             }
         });
     },
-    getDataFromHighLevel({state, dispatch, commit}) {
+    async getDataFromHighLevel({state, dispatch, commit}) {
         commit('setMessage', 'Fetching Data from HelloWare...')
-        dispatch('fetchHighLevelAPI', {
+        await dispatch('fetchHighLevelAPI', {
             type: 'get',
             url: 'https://rest.gohighlevel.com/v1/custom-fields/',
             headers: {
@@ -59,19 +69,13 @@ const actions = {
             }
         }).then(response => {
             commit('setDataLoading', true)
-            commit('setMessage')
-            console.log(response)
+            commit('setUserFields', response.customFields)
         }).catch(error => {
-
-        })
-        // commit('setNotification', {
-        //     type: 'error',
-        //     options: {
-        //         title: 'byo',
-        //         message: 'Blah...',
-        //         onClosing: function () {commit('setNotification', null)}
-        //     }
-        // })
+            commit('setNotification', {
+                type: 'error',
+                message: error
+            })
+        }).finally(() => commit('setMessage'))
     },
     notify({commit}, payload) {
         if(!["info", "success", "warning", "error", "show"].includes(payload.type)) return;
@@ -81,6 +85,5 @@ const actions = {
         noty[payload.type](payload.options);
     }
 };
-window.noty = noty
 
 export default actions;

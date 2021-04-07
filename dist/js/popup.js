@@ -18483,7 +18483,8 @@ module.exports = {
     PORT_CLOSED: "The message port closed before a response was received."
   },
   highLevel: {
-    INVALID_API_KEY: "Api key is invalid."
+    INVALID_API_KEY: "Api key is invalid.",
+    UNAUTHORIZED: 'Unauthorized'
   },
   CONNECTION_FAILED: "Connection failed. Please check your internet",
   DATA_FETCH_ERROR: "Unable to fetch data. Try refreshing the page",
@@ -18495,8 +18496,10 @@ module.exports = {
   INVALID_NAME: 'Please enter a valid displayName.',
   INVALID_OAUTH_TOKEN: "Invalid OAuth Token. Please try again!",
   INVALID_PASSWORD: "Password must contain min 8 characters including at least a lowercase, uppercase and number.",
+  INVALID_URL: 'Invalid Group URL. Please try again.',
   NO_API_KEY_FOUND: "No Api Key found. Please update your Api Key!",
-  No_GROUPS_FOUND: "No Groups Found. Add a group in dashboard!",
+  NO_GROUPS_FOUND: "No Groups Found. Add a group in dashboard!",
+  RESTRICTED_FIELD_NAME: 'Restricted or Invalid Custom Field Name. Please type a different name.',
   UNKNOWN_ERROR: "Something Went Wrong. Please try again!",
   USER_DISABLED: "Oops! Your account has been disabled by the administrator. Please contact support",
   USER_NOT_FOUND: "User not found.",
@@ -18945,12 +18948,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "isErrorExists": () => (/* reexport safe */ _error__WEBPACK_IMPORTED_MODULE_0__.isErrorExists),
 /* harmony export */   "isObjectEmpty": () => (/* reexport safe */ _object__WEBPACK_IMPORTED_MODULE_1__.isObjectEmpty),
 /* harmony export */   "capitalize": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.capitalize),
+/* harmony export */   "createGroupTag": () => (/* reexport safe */ _string__WEBPACK_IMPORTED_MODULE_2__.createGroupTag),
 /* harmony export */   "isEmailValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isEmailValid),
+/* harmony export */   "isFieldNameInvalid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isFieldNameInvalid),
 /* harmony export */   "isPasswordValid": () => (/* reexport safe */ _validators__WEBPACK_IMPORTED_MODULE_3__.isPasswordValid)
 /* harmony export */ });
 /* harmony import */ var _error__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./error */ 9452);
 /* harmony import */ var _object__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./object */ 6250);
-/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 531);
+/* harmony import */ var _string__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./string */ 8531);
 /* harmony import */ var _validators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./validators */ 3635);
 // All utils in one place
 
@@ -18979,7 +18984,7 @@ var isObjectEmpty = function isObjectEmpty(object) {
 
 /***/ }),
 
-/***/ 531:
+/***/ 8531:
 /*!*****************************!*\
   !*** ./src/utils/string.js ***!
   \*****************************/
@@ -18988,11 +18993,16 @@ var isObjectEmpty = function isObjectEmpty(object) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "capitalize": () => (/* binding */ capitalize)
+/* harmony export */   "capitalize": () => (/* binding */ capitalize),
+/* harmony export */   "createGroupTag": () => (/* binding */ createGroupTag)
 /* harmony export */ });
 var capitalize = function capitalize(string) {
   if (typeof string !== 'string') return '';
   return string.charAt(0).toUpperCase() + string.slice(1);
+};
+
+var createGroupTag = function createGroupTag(string) {
+  return string.substring(0, 20).trim();
 };
 
 
@@ -19009,11 +19019,16 @@ var capitalize = function capitalize(string) {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "isEmailValid": () => (/* binding */ isEmailValid),
+/* harmony export */   "isFieldNameInvalid": () => (/* binding */ isFieldNameInvalid),
 /* harmony export */   "isPasswordValid": () => (/* binding */ isPasswordValid)
 /* harmony export */ });
 var isEmailValid = function isEmailValid(email) {
   var regex = /[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_‘{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g;
   return regex.test(email);
+};
+
+var isFieldNameInvalid = function isFieldNameInvalid(field) {
+  return ["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender", null, ""].includes(field);
 };
 
 var isPasswordValid = function isPasswordValid(password) {

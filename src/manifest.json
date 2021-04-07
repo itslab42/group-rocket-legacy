@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "HelloWare Group Rocket \uD83D\uDE80",
   "short_name": "Helloware Rocket",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "HelloWare Group Rocket allows you to get new Facebook group member information",
   "icons": {
     "16": "icons/icon16.png",
@@ -20,7 +20,7 @@
   },
   "author": "Arpit Patidar",
   "background": {
-    "persistent": true,
+    "persistent": false,
     "scripts": ["js/background.js"]
   },
   "commands": {

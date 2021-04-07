@@ -18,7 +18,7 @@ function configGenerator(env) {
         entry: {
             background: './src/background.js',
             babel: '@babel/polyfill',
-            contacts: './src/contacts',
+            // contacts: './src/contacts',
             content: './src/content',
             popup: './src/popup',
             options: './src/options',
@@ -101,12 +101,12 @@ function configGenerator(env) {
                 template: path.resolve(__dirname, "public", "template.html"),
                 chunks: ['babel', 'options']
             }),
-            new HtmlWebpackPlugin({
-                title: "Contacts - HelloWare Group Rocket",
-                filename: "contacts.html",
-                template: path.resolve(__dirname, "public", "template.html"),
-                chunks: ['contacts']
-            })
+            // new HtmlWebpackPlugin({
+            //     title: "Contacts - HelloWare Group Rocket",
+            //     filename: "contacts.html",
+            //     template: path.resolve(__dirname, "public", "template.html"),
+            //     chunks: ['contacts']
+            // })
         ],
         optimization: {
             minimize: !isDevMode,
