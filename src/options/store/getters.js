@@ -23,6 +23,9 @@ const getters = {
     },
     user(state) {
         return state.user
+    },
+    userGroups(state) {
+        return state.database.groups ? Object.values(state.database.groups) : null
     }
 };
 

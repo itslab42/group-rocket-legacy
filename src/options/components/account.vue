@@ -20,7 +20,7 @@
                         <label class="label">
                             <span>HelloWare API Key</span>
                             <div class="control mt-2">
-                                <input class="input" type="text" :value="database.apiKey" name="apiKey" @input="updateLocalUser($event)" placeholder="Your HelloWare API Key goes here..." ref="apiKey" :readonly="!isApiKeyEditable">
+                                <input class="input" type="text" :value="database.apiKey" @input="updateLocalUser" placeholder="Your HelloWare API Key goes here..." ref="apiKey" maxlength="36" :readonly="!isApiKeyEditable"/>
                             </div>
                         </label>
                     </div>
@@ -29,7 +29,7 @@
             <div class="columns">
                 <div class="column has-text-right">
                     <button type="button" class="button is-small is-success has-background-success-dark" v-if="database.apiKey">Verified</button>
-                    <button type="submit" :class="['button', 'is-small', 'is-link', 'ml-2', {'is-loading': isLoading}]" v-if="isApiKeyEditable" :disabled="apiKey === database.apiKey">Save</button>
+                    <button type="submit" :class="['button', 'is-small', 'is-link', 'ml-2', {'is-loading': isLoading}]" v-if="isApiKeyEditable">Save</button>
                     <button type="button" class="button is-link is-small ml-2" v-text="apiKeyEditButtonText" @click="toggleApiKeyEditButton"></button>
                 </div>
             </div>
@@ -45,8 +45,8 @@ export default {
     data: function () {
         return {
             apiKey: null,
-            apiKeyEditButtonText: 'Edit',
-            isApiKeyEditable: false
+            apiKeyEditButtonText: "Edit",
+            isApiKeyEditable: false,
         }
     },
     computed: {
@@ -56,24 +56,24 @@ export default {
     watch: {
         isApiKeyEditable: {
             handler(editable) {
-                if(editable) this.$refs.apiKey.focus()
+                if (editable) this.$refs.apiKey.focus();
                 else {
-                    this.apiKey = this.database.apiKey
-                    this.$refs.apiKey.blur()
+                    this.apiKey = this.database.apiKey;
+                    this.$refs.apiKey.blur();
                 }
-            }
+            },
         }
     },
     methods: {
         ...mapActions(['fetchHighLevelAPI']),
         toggleApiKeyEditButton() {
-            this.isApiKeyEditable = !this.isApiKeyEditable
-            this.apiKeyEditButtonText = this.isApiKeyEditable ? "Close" : "Edit"
+            this.isApiKeyEditable = !this.isApiKeyEditable;
+            this.apiKeyEditButtonText = this.isApiKeyEditable ? "Close" : "Edit";
         },
         updateLocalUser(event) {
-            this.apiKey = event.target.value
+            this.apiKey = event.target.value;
         },
-        validateForm: function () {
+        validateForm() {
             console.log(this.apiKey)
             if(this.apiKey === this.database.apiKey) return;
             this.$store.commit('setState', 'loading')
@@ -117,6 +117,6 @@ export default {
                 options: options
             })
         }
-    }
-}
+    },
+};
 </script>

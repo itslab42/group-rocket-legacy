@@ -23,12 +23,6 @@
     border-left: 5px solid #3273dc;
     color: #000000;
 }
-.icon.HGicon {
-    cursor: pointer;
-}
-.icon.HGicon svg {
-    stroke: #3273dc;
-}
 /* Typography */
 .title.hg-title {
     font-size: 1.25rem;
@@ -39,11 +33,6 @@
 /* Logo */
 .logo-wrapper {
     margin: auto;
-}
-/* Icon */
-.icon {
-    height: 2.25rem!important;
-    width: 2rem!important;
 }
 /* A little reset */
 input {
