@@ -20,7 +20,7 @@
                         <label class="label">
                             <span>HelloWare API Key</span>
                             <div class="control mt-2">
-                                <input class="input" type="text" :value="database.apiKey" @input="updateLocalUser" placeholder="Your HelloWare API Key goes here..." ref="apiKey" maxlength="36" :readonly="!isApiKeyEditable"/>
+                                <input class="input" type="text" :value="activeApiKey" @input="updateLocalUser" placeholder="Your HelloWare API Key goes here..." ref="apiKey" maxlength="36" :readonly="!isApiKeyEditable"/>
                             </div>
                         </label>
                     </div>
@@ -28,7 +28,7 @@
             </div>
             <div class="columns">
                 <div class="column has-text-right">
-                    <button type="button" class="button is-small is-success has-background-success-dark" v-if="database.apiKey">Verified</button>
+                    <button type="button" class="button is-small is-success has-background-success-dark" v-if="!!activeApiKey">Verified</button>
                     <button type="submit" :class="['button', 'is-small', 'is-link', 'ml-2', {'is-loading': isLoading}]" v-if="isApiKeyEditable">Save</button>
                     <button type="button" class="button is-link is-small ml-2" v-text="apiKeyEditButtonText" @click="toggleApiKeyEditButton"></button>
                 </div>
@@ -50,15 +50,18 @@ export default {
         }
     },
     computed: {
-        ...mapGetters(['isLoading']),
-        ...mapState(['database', 'databaseRef', 'user']),
+        ...mapGetters({
+            isLoading: 'isLoading',
+            activeApiKey: 'apiKey'
+        }),
+        ...mapState(['databaseRef', 'user']),
     },
     watch: {
         isApiKeyEditable: {
             handler(editable) {
                 if (editable) this.$refs.apiKey.focus();
                 else {
-                    this.apiKey = this.database.apiKey;
+                    this.apiKey = this.activeApiKey;
                     this.$refs.apiKey.blur();
                 }
             },
@@ -74,8 +77,6 @@ export default {
             this.apiKey = event.target.value;
         },
         validateForm() {
-            console.log(this.apiKey)
-            if(this.apiKey === this.database.apiKey) return;
             this.$store.commit('setState', 'loading')
             const APIRegex = /^([a-z0-9]{8})(-[a-z0-9]{4}){3}-([a-z0-9]{12})$/i;
 
@@ -90,7 +91,7 @@ export default {
                     data: JSON.stringify({name: 'FB Group Name', dataType: 'TEXT'})
                 }).then(async (response) => {
                     if(!response) return;
-                    await this.databaseRef.set({
+                    await this.databaseRef.update({
                         apiKey: this.apiKey,
                         FBGroupCFID: response.id
                     }).then(() => {
@@ -117,6 +118,6 @@ export default {
                 options: options
             })
         }
-    },
+    }
 };
 </script>

@@ -4,19 +4,11 @@ import config from "@config";
 import firebase from '@services/firebase'
 
 const actions = {
-    deleteCustomField({state, commit}, payload) {
-        this.fetchHighLevelAPI({
-            type: 'delete',
-            url: `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.targetID}`,
-            headers: {'Authorization': `Bearer ${state.database.apiKey}`},
-        }).then(async () => {
-            await this.getDataFromHighLevel()
-        }).catch(error => {
-            commit('setNotification', {
-                type: 'error',
-                options: {message: `${error.message} (${error.response})`}
-            })
-        })
+    checkIfGroupExists({state}, payload) {
+        let groups = state.database.groups ? Object.values(state.database.groups) : null
+        if(!!groups) {
+            return groups.some(each => each.URL === payload.URL)
+        }
     },
     fetchHighLevelAPI({}, payload){
         return new Promise((resolve, reject) => {

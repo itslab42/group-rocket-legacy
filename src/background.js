@@ -167,3 +167,5 @@ CR.onInstalled.addListener((details) => {
     }
 });
 CR.setUninstallURL(config.baseURI + config.routes.uninstall)
+
+//TODO check if fb group name custom field exists or not if not then make one if more than one then delete that.

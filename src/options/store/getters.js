@@ -16,7 +16,7 @@ const getters = {
                 type: state.notification.type,
                 options: {
                     ...state.notification.options,
-                    title: capitalize(state.notification.options.type)
+                    title: capitalize(state.notification.type)
                 }
             }
         } else return state.notification

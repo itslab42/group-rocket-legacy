@@ -38,28 +38,28 @@
                 </div>
             </form>
         </div>
-        <div class="modal-content box" v-if="false">
-            <div :class="$style['container']">
-                <div :class="$style['columns']">
-                    <div :class="[$style['column'], $style['has-text-centered']]">Edit {{ modal.target }}</div>
+        <div class="modal-content box" v-if="modalOptions.action === 'edit'">
+            <div class="container">
+                <div class="columns">
+                    <div class="column has-text-centered">Edit {{ modalOptions.target }}</div>
                 </div>
-                <div :class="$style['columns']">
-                    <div :class="$style['column']">
-                        <div :class="$style['field']">
-                            <label :class="$style['label']">
+                <div class="columns">
+                    <div class="column">
+                        <div class="'field">
+                            <label class="label">
                                 <span>Name</span>
-                                <div :class="$style['control']">
-                                    <input :class="$style['input']" type="text" v-model="modal.options.name">
+                                <div class="control">
+                                    <input class="input" type="text" name="name" :value="modalOptions.data.name" @input="updateModalData">
                                 </div>
                             </label>
                         </div>
                     </div>
-                    <div :class="$style['column']" v-if="modal.target === 'Group'">
-                        <div :class="$style['field']">
-                            <label :class="$style['label']">
+                    <div class="column" v-if="modalOptions.target === 'Group'">
+                        <div class="field">
+                            <label class="label">
                                 <span>Link</span>
-                                <div :class="$style['control']">
-                                    <input :class="$style['input']" type="url" v-model="modal.options.URL">
+                                <div class="control">
+                                    <input class="input" type="url" name="URL" :value="modalOptions.data.URL" @input="updateModalData">
                                 </div>
                             </label>
                         </div>
@@ -67,8 +67,8 @@
                 </div>
                 <div class="columns">
                     <div class="column has-text-right">
-                        <button :class="[$style['button'], $style['is-link'], $style['is-small'], {[$style['is-loading']]: modal.isLoading}]" @click="action(modal)">Save</button>
-                        <button :class="[$style['button'], $style['is-white'], $style['is-small']]" @click="closeModal">Cancel</button>
+                        <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="validateForm">Save</button>
+                        <button class="button is-white is-small" @click="closeModal">Cancel</button>
                     </div>
                 </div>
             </div>
@@ -111,8 +111,12 @@ export default {
         ...mapActions({
             closeModal: 'modal/closeModal',
             getDataFromHighLevel: 'getDataFromHighLevel',
-            fetchHighLevelAPI: 'fetchHighLevelAPI'
+            fetchHighLevelAPI: 'fetchHighLevelAPI',
+            groupExists: 'checkIfGroupExists'
         }),
+        updateModalData(event) {
+            this.modalData[event.target.name] = event.target.value
+        },
         modalAction() {
             switch (this.modalOptions.action) {
                 case 'insert':
@@ -167,21 +171,23 @@ export default {
                     break;
 
                 case 'edit':
-                    if(this.modalOptions.target === "Field") {
-                        this.$store.commit('setState', 'loading')
-                        let formData = JSON.stringify({name: `${data.options.name}`, dataType: "TEXT"});
-
-                        this.fetchHighLevelAPI('put', `https://rest.gohighlevel.com/v1/custom-fields/${data.options.id}`, {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${this.user.apiKey}`
-                        }, formData).then(() => {
-                            this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
-                                Authorization: `Bearer ${this.user.apiKey}`
-                            }).then(response => {
-                                this.user.fields = (response && !this.isEmpty(response)) ? response.customFields : [];
-                            }).then(() => this.modal.isLoading = this.modal.isActive = false)
-                        })
-                    } else if(data.target === "Group") {
+                        if(this.modalOptions.target === "Field") {
+                        console.log(this.modalData)
+                        // this.$store.commit('setState', 'loading')
+                        // let formData = JSON.stringify({name: `${this.modalOptions.data.name}`, dataType: "TEXT"});
+                        //
+                        // this.fetchHighLevelAPI('put', `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.data.id}`, {
+                        //     'Content-Type': 'application/json',
+                        //     'Authorization': `Bearer ${this.user.apiKey}`
+                        // }, formData).then(() => {
+                        //     this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
+                        //         Authorization: `Bearer ${this.user.apiKey}`
+                        //     }).then(response => {
+                        //         this.user.fields = (response && !this.isEmpty(response)) ? response.customFields : [];
+                        //     }).then(() => this.modal.isLoading = this.modal.isActive = false)
+                        // })
+                    }
+                    else if(data.target === "Group") {
                         this.$store.commit('setState', 'loading')
                         this.databaseRef.child('groups').child(`${data.options.id}`)
                             .update({
@@ -203,7 +209,7 @@ export default {
                         this.$store.commit('setState', 'loading')
                         this.fetchHighLevelAPI({
                             type: 'delete',
-                            url: `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.targetID}`,
+                            url: `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.data}`,
                             headers: {'Authorization': `Bearer ${this.apiKey}`},
                         }).then(async () => {
                             await this.getDataFromHighLevel()
@@ -217,7 +223,7 @@ export default {
                     }
                     else if(this.modalOptions.target === "Group") {
                         this.$store.commit('setState', 'loading')
-                        this.databaseRef.child('groups').child(`${this.modalOptions.targetID}`)
+                        this.databaseRef.child('groups').child(`${this.modalOptions.data}`)
                             .remove()
                             .then(() => {
                                 this.closeModal()
@@ -235,7 +241,9 @@ export default {
                         const regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
                         const URL = regex.exec(this.modalData.URL)
 
-                        if(!!URL) this.modalData.URL = URL[0];
+                        if(!this.modalData.name) message = 'Invalid Group Name'
+                        else if(!!URL) this.modalData.URL = URL[0];
+                        else if(this.groupExists(this.modalData)) message = config.errors.GROUP_EXISTS
                         else message = config.errors.INVALID_URL;
                         break;
 
@@ -252,7 +260,7 @@ export default {
                     })
                 } else this.modalAction()
             } else this.modalAction()
-        },
+        }
     },
     mounted: function() {
         if(!["delete", "edit", "insert"].includes(this.modalOptions.action)) this.closeModal()
