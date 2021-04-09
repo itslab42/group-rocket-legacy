@@ -169,7 +169,7 @@ export default {
         group() {
             return this.$store.getters.groupById(this.$route.params.id)
         },
-        ...mapState(['userFields']),
+        ...mapState(['databaseRef', 'userFields']),
         totalFields() {
             return [...new Set(this.defaultFields.concat(this.userFields))]
         },
@@ -179,10 +179,15 @@ export default {
     },
     watch: {
         activeGroup: {
-            deep: true,
-            handler(val) {
-                console.log(val)
-            }
+            handler(activeGroup) {
+                activeGroup.settings.questions.forEach(each => {
+                    if(!["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name) && each.name !== "") {
+                        let fieldElem = this.userFields.filter(e => e.name === each.name);
+                        each._id = fieldElem[0].id ? fieldElem[0].id : ""
+                    } else each._id = ""
+                })
+            },
+            deep: true
         }
     },
     created() {
@@ -210,28 +215,23 @@ export default {
         },
         validateForm: function () {
             console.log(this.activeGroup)
-            // console.log(this.QAFields)
-            // if(this.QAFields.includes("email") || this.QAFields.includes("phone")) {
-            //     this.isLoading = true
-            //     this.group.settings.questions.forEach(each => {
-            //         if(!["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "gender"].includes(each.name) && each.name !== "") {
-            //             let fieldElem = this.fields.filter(e => e.name === each.name);
-            //             console.log(fieldElem)
-            //             each._id = fieldElem[0].id ? fieldElem[0].id : ""
-            //         } else each._id = ""
-            //     })
-            //     this.database.child('groups').child(this.group.id).set(this.group)
-            //         .then(() => this.isLoading = false)
-            //         .then(() => this.$root.$emit('notify', "success", {
-            //             title: "Success",
-            //             message: "Group settings have been updated successfully."
-            //         }))
-            // } else {
-            //     this.$root.$emit("notify", "error", {
-            //         title: "Error",
-            //         message: "Either Email or Phone to create contacts in CRM."
-            //     })
-            // }
+            if(this.QAFields.includes("email") || this.QAFields.includes("phone")) {
+                this.$store.commit('setState', 'loading')
+                this.databaseRef.child('groups').child(this.activeGroup.id).set(this.activeGroup)
+                    .then(() => this.$store.commit('setState', ''))
+                    .then(() => this.$store.commit('setNotification', {
+                        type: 'success',
+                        options: {
+                            message: 'Group settings have been updated successfully.',
+                            onClosing : () => window.location.reload()
+                        }
+                    }))
+            } else {
+                this.$store.commit('setNotification', {
+                    type: 'error',
+                    options: {message: 'Either Email or Phone to create contacts in CRM.'}
+                })
+            }
         }
     },
     mounted() {
@@ -239,7 +239,6 @@ export default {
             this.splice(to,0,this.splice(from,1)[0]);
             return this;
         }
-        console.log(this.group)
     }
 }
 </script>
