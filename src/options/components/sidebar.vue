@@ -10,7 +10,7 @@
                 <span>Groups</span>
             </div>
             <li><router-link to="/general">General Settings</router-link></li>
-            <li v-for="group in userGroups"><router-link to="/group">{{ group.name }}</router-link></li>
+            <li v-for="group in userGroups"><router-link :to="getRoute(group.id)">{{ group.name }}</router-link></li>
         </ul>
     </aside>
 </template>
@@ -20,6 +20,11 @@ export default {
     computed: {
         userGroups: function () {
             return this.$store.getters.userGroups
+        }
+    },
+    methods: {
+        getRoute: function(groupID) {
+            return `/group/${groupID}`
         }
     }
 }

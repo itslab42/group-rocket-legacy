@@ -137,5 +137,5 @@ export default {
 <style lang="scss" module>
 @import "~bulma";
 @import "~bulma-fluent";
-@import "../options/styles/styles";
+@import "../../src/options/styles/styles";
 </style>

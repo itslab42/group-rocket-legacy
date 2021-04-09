@@ -19,7 +19,7 @@ function configGenerator(env) {
             background: './src/background.js',
             babel: '@babel/polyfill',
             // contacts: './src/contacts',
-            content: './src/content',
+            content: './src/content.js',
             popup: './src/popup',
             options: './src/options',
         },

@@ -105,11 +105,6 @@ export default {
                 data: data ? data : null
             })
         }
-    },
-    mounted() {
-        console.log(this.userFields)
-        console.log(this.isModalActive)
-        console.log(this.userGroups)
     }
 }
 </script>

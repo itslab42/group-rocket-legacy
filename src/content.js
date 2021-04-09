@@ -173,14 +173,14 @@ function initiateHGRendering() {
             FBGroupID = $('#HG_GroupSelector').val(),
             validationEmail = new Date().getTime()+Math.random()+"+john@doe.com",
             address = [];
-            wrapper.find('.orn4t191').children().each(function() {
-                let text = $(this).text();
-                if(text.includes('Lives in ')) {
-                    let foo = text.replace('Lives in ', '')
-                    address = foo.split(',');
-                }
-            });
-            let city = !!address[0] ? address[0].trim() : null,
+        wrapper.find('.orn4t191').children().each(function() {
+            let text = $(this).text();
+            if(text.includes('Lives in ')) {
+                let foo = text.replace('Lives in ', '')
+                address = foo.split(',');
+            }
+        });
+        let city = !!address[0] ? address[0].trim() : null,
             state = !!address[1] ? address[1].trim() : null
 
         wrapper.find("ul li").each(function () {

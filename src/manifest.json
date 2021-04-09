@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "HelloWare Group Rocket \uD83D\uDE80",
   "short_name": "Helloware Rocket",
-  "version": "0.7.0",
+  "version": "0.7.2",
   "description": "HelloWare Group Rocket allows you to get new Facebook group member information",
   "icons": {
     "16": "icons/icon16.png",
