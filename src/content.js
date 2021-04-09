@@ -171,7 +171,6 @@ function initiateHGRendering() {
             applicantAnswers = [],
             FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
             FBGroupID = $('#HG_GroupSelector').val(),
-            validationEmail = new Date().getTime()+Math.random()+"+john@doe.com",
             address = [];
         wrapper.find('.orn4t191').children().each(function() {
             let text = $(this).text();
@@ -201,7 +200,7 @@ function initiateHGRendering() {
         //         answers: applicantAnswers
         //     }
         // }
-        return {applicantName, username, firstName, lastName, validationEmail, FBGroupName, applicantAnswers, FBGroupID, city, state}
+        return {applicantName, username, firstName, lastName, FBGroupName, applicantAnswers, FBGroupID, city, state}
     }
 
     // Helpers
@@ -271,9 +270,16 @@ function initiateHGRendering() {
             $('#userID').text(user.email)
             $('#HGDash').show();
             $('#HGMessage').hide();
-            if(user.groups.length > 0) {
+            let groups = Object.values(user.groups).map(group => {
+                return {
+                    _id: group.id,
+                    name: group.name,
+                    URL: group.URL
+                }
+            })
+            if(groups.length > 0) {
                 let options = '';
-                user.groups.forEach(group => options += `<option value="${group.Id}">${group.name}</option>`)
+                groups.forEach(group => options += `<option value="${group._id}">${group.name}</option>`)
                 $('#HG_GroupSelector').html(options);
             }
         } else {

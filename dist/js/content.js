@@ -1648,7 +1648,6 @@ function initiateHGRendering() {
         applicantAnswers = [],
         FBGroupName = window.location.href.match(/\/groups\/([\w.]*)\//)[1],
         FBGroupID = $('#HG_GroupSelector').val(),
-        validationEmail = new Date().getTime() + Math.random() + "+john@doe.com",
         address = [];
     wrapper.find('.orn4t191').children().each(function () {
       var text = $(this).text();
@@ -1682,7 +1681,6 @@ function initiateHGRendering() {
       username: username,
       firstName: firstName,
       lastName: lastName,
-      validationEmail: validationEmail,
       FBGroupName: FBGroupName,
       applicantAnswers: applicantAnswers,
       FBGroupID: FBGroupID,
@@ -1775,12 +1773,22 @@ function initiateHGRendering() {
       $('#userID').text(user.email);
       $('#HGDash').show();
       $('#HGMessage').hide();
+      var groups = Object.values(user.groups).map(function (group) {
+        return {
+          _id: group.id,
+          name: group.name,
+          URL: group.URL
+        };
+      });
+      console.log(groups);
+      console.log(groups.length);
 
-      if (user.groups.length > 0) {
+      if (groups.length > 0) {
         var options = '';
-        user.groups.forEach(function (group) {
-          return options += "<option value=\"".concat(group.Id, "\">").concat(group.name, "</option>");
+        groups.forEach(function (group) {
+          return options += "<option value=\"".concat(group._id, "\">").concat(group.name, "</option>");
         });
+        console.log(options);
         $('#HG_GroupSelector').html(options);
       }
     } else {

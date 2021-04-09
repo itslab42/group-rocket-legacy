@@ -20447,19 +20447,15 @@ __webpack_require__.r(__webpack_exports__);
 var CR = chrome.runtime,
     CS = chrome.storage;
 var userData = null,
-    resendEmailTime = 0;
-var isApiKeyValid = false,
-    isXHRInProgress = false,
-    apiKey = "",
-    settings = {},
-    groups = [],
-    CFGNID = "foo";
+    database = null,
+    resendEmailTime = 0,
+    isXHRInProgress = false;
 
 window.onload = function () {
-  // Listen for auth state changes.
   _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().onAuthStateChanged(function (user) {
     if (!!user) {
       userData = user;
+      keepDatabaseUpdated();
 
       if (!user.emailVerified) {
         var interval = setInterval(function () {
@@ -20470,9 +20466,7 @@ window.onload = function () {
 
     user = !!user ? user.toJSON() : null;
     userData = user;
-  });
-  setInterval(checkApiKeyValidity, 8e3);
-  setInterval(checkPendingContacts, 2000);
+  }); // setInterval(checkPendingContacts, 2000);
 };
 
 CR.onMessage.addListener(function (request, sender, sendResponse) {
@@ -20512,7 +20506,6 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
       resendEmailTime = _config__WEBPACK_IMPORTED_MODULE_2__.default.emailVerificationTimeInterval;
       var timer = setInterval(function () {
         if (resendEmailTime > 0) {
-          console.log(resendEmailTime);
           resendEmailTime--;
         } else clearInterval(timer);
       }, 1e3);
@@ -20520,19 +20513,17 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
 
     case "validateApiKey":
       sendResponse({
-        isApiKeyValid: isApiKeyValid
+        isApiKeyValid: !!database.apiKey
       });
       break;
 
     case "validateUser":
-      var user = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
-
-      if (!!user) {
+      if (!!userData) {
         sendResponse({
           user: {
-            isApiKeyValid: isApiKeyValid,
-            email: user.email,
-            groups: groups
+            isApiKeyValid: !!database.apiKey,
+            email: userData.email,
+            groups: database.groups
           }
         });
       } else sendResponse({
@@ -20541,92 +20532,77 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
 
       break;
   }
-});
-
-function getPageFromSlag(slag) {
-  var page = "";
-  if (slag === "dashboard") page = "options.html";
-  return page;
-}
-
-function checkApiKeyValidity() {
-  var user = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
-  var databaseRef = !!user ? _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.database().ref('users').child(user.uid) : null;
-
-  if (!!databaseRef) {
-    databaseRef.get().then(function (snapshot) {
-      if (snapshot.exists()) {
-        var data = snapshot.val();
-        isApiKeyValid = !!data.apiKey;
-        apiKey = data.apiKey;
-        settings = data.groups;
-        CFGNID = data.CFGNID;
-        groups = Object.values(data.groups).map(function (group) {
-          return {
-            Id: group.id,
-            name: group.name,
-            URL: group.URL
-          };
-        });
-      } else isApiKeyValid = false;
-    });
-  }
-}
-
-function checkPendingContacts() {
-  if (isXHRInProgress) return;
-
-  if (!!apiKey) {
-    CS.local.get(["HelloWarePendingContacts"], function (data) {
-      if (!!data.HelloWarePendingContacts) {
-        isXHRInProgress = true;
-        var promises = [];
-        data.HelloWarePendingContacts.forEach(function (each) {
-          var formData = {
-            name: each.applicantName,
-            firstName: each.firstName,
-            lastName: each.lastName,
-            customField: {}
-          };
-          var groupSettings = settings[each.FBGroupID].settings;
-          formData.customField[CFGNID] = each.FBGroupName;
-          groupSettings.questions.forEach(function (question, index) {
-            if (!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null;else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null;
-          });
-          formData = JSON.stringify(formData);
-          promises.push(axios__WEBPACK_IMPORTED_MODULE_0___default()({
-            method: 'post',
-            url: 'https://rest.gohighlevel.com/v1/contacts/',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': "Bearer ".concat(apiKey)
-            },
-            data: formData
-          }));
-        });
-        Promise.all(promises).then(function (response) {
-          CS.local.set({
-            HelloWarePendingContacts: null
-          }); // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
-          //     if(!!finalContacts.HelloWarePendingContacts) {
-          //         let responseEmail = response.map(each => each.data.contact.email)
-          //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
-          //         CS.local.set({HelloWarePendingContacts: residualContacts})
-          //     }
-          // })
-        }).then(function () {
-          return isXHRInProgress = false;
-        });
-      }
-    });
-  }
-}
+}); // function checkPendingContacts() {
+//     if(isXHRInProgress) return;
+//
+//     if(!!apiKey) {
+//         CS.local.get(["HelloWarePendingContacts"], data => {
+//             if(!!data.HelloWarePendingContacts) {
+//                 isXHRInProgress = true
+//                 let promises = [];
+//                 data.HelloWarePendingContacts.forEach(each => {
+//                     let formData = {
+//                         name: each.applicantName,
+//                         firstName: each.firstName,
+//                         lastName: each.lastName,
+//                         customField: {}
+//                     }
+//                     let groupSettings = settings[each.FBGroupID].settings
+//                     formData.customField[CFGNID] = each.FBGroupName;
+//                     groupSettings.questions.forEach((question, index) => {
+//                         if(!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer: null
+//                         else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null
+//                     })
+//                     formData = JSON.stringify(formData)
+//                     promises.push(
+//                         axios({
+//                             method: 'post',
+//                             url: 'https://rest.gohighlevel.com/v1/contacts/',
+//                             headers: {
+//                                 'Content-Type': 'application/json',
+//                                 'Authorization': `Bearer ${apiKey}`
+//                             },
+//                             data: formData
+//                         })
+//                     )
+//                 })
+//                 Promise.all(promises).then(response => {
+//                     CS.local.set({HelloWarePendingContacts: null})
+//                     // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
+//                     //     if(!!finalContacts.HelloWarePendingContacts) {
+//                     //         let responseEmail = response.map(each => each.data.contact.email)
+//                     //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
+//                     //         CS.local.set({HelloWarePendingContacts: residualContacts})
+//                     //     }
+//                     // })
+//                 }).then(() => isXHRInProgress = false);
+//             }
+//         })
+//     }
+// }
 
 function checkEmailValidity() {
   var currentUser = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
   currentUser.reload().then(function () {
     return userData = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
   });
+}
+
+function keepDatabaseUpdated() {
+  var user = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
+  var databaseRef = !!user ? _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.database().ref('users').child(user.uid) : null;
+
+  if (!!databaseRef) {
+    databaseRef.on('value', function (snapshot) {
+      database = snapshot.val();
+    });
+  }
+}
+
+function getPageFromSlag(slag) {
+  var page = "";
+  if (slag === "dashboard") page = "options.html";
+  return page;
 } // Handling Install, Update and Uninstall Events
 
 
