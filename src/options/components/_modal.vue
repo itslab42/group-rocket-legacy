@@ -156,10 +156,11 @@ export default {
                                 settings: {
                                     groupTag: createGroupTag(this.modalData.name),
                                     questions: [
-                                        {name: "", _id: ""},
-                                        {name: "", _id: ""},
-                                        {name: "", _id: ""}
-                                    ]
+                                        {_id: '', isActive: false, name: ''},
+                                        {_id: '', isActive: false, name: ''},
+                                        {_id: '', isActive: false, name: ''}
+                                    ],
+                                    ruleAcceptanceRequired: false
                                 }
                             })
                             .then(() => this.closeModal())

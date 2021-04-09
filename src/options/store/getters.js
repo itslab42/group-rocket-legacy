@@ -4,6 +4,9 @@ const getters = {
     apiKey(state) {
         return !!state.database ? state.database.apiKey : null
     },
+    groupById: (state) => (groupID) => {
+        return state.database.groups[groupID] ? state.database.groups[groupID] : null
+    },
     isLoading(state) {
         return state.currentState === 'loading'
     },
