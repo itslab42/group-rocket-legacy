@@ -35,9 +35,9 @@ $ npm run zip
 ``` bash
 ├── components  : Vue Componets
 ├── config      : app config
-├── content     : content scripts
 │── services    : services like database
 ├── popup       : popup
 ├── options     : options page
 ├── background.js
+├── content.js
 ├── manifest.json
