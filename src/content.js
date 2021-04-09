@@ -127,16 +127,18 @@ function initiateHGRendering() {
         isApiKeyValid()
             .then(response => {
                 if(response) {
-                    btn.prop('disabled', true);
-                    const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
-                        requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
+                    if(hasGroups()) {
+                        btn.prop('disabled', true);
+                        const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+                            requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
 
-                    let data = []
-                    requestWrapper.children().each(function(e) {
-                        let contact = scrapData($(this))
-                        data.push(contact);
-                    })
-                    saveDataToChromeStorage(data);
+                        let data = []
+                        requestWrapper.children().each(function(e) {
+                            let contact = scrapData($(this))
+                            data.push(contact);
+                        })
+                        saveDataToChromeStorage(data);
+                    } else noGroupError()
                 } else apiKeyError()
             })
             .catch(error => {
@@ -175,8 +177,8 @@ function initiateHGRendering() {
         wrapper.find('.orn4t191').children().each(function() {
             let text = $(this).text();
             if(text.includes('Lives in ')) {
-                let foo = text.replace('Lives in ', '')
-                address = foo.split(',');
+                let address1 = text.replace('Lives in ', '')
+                address = address1.split(',');
             }
         });
         let city = !!address[0] ? address[0].trim() : null,
@@ -189,18 +191,20 @@ function initiateHGRendering() {
             });
         });
 
-        // return {
-        //     name: applicantName,
-        //     username: username,
-        //     email: validationEmail,
-        //     firstName: firstName,
-        //     lastName: lastName,
-        //     group: {
-        //         name: FBGroupName,
-        //         answers: applicantAnswers
-        //     }
-        // }
-        return {applicantName, username, firstName, lastName, FBGroupName, applicantAnswers, FBGroupID, city, state}
+        return {
+            name: applicantName,
+            username: username,
+            firstName: firstName,
+            lastName: lastName,
+            city: city,
+            state: state,
+            group: {
+                _id: FBGroupID,
+                name: FBGroupName,
+                answers: applicantAnswers
+            },
+            applicantAnswers
+        }
     }
 
     // Helpers
@@ -213,7 +217,7 @@ function initiateHGRendering() {
     function noGroupError() {
         notify("error", {
             title: "Error",
-            message: config.errors.No_GROUPS_FOUND
+            message: config.errors.NO_GROUPS_FOUND
         })
     }
     function isApiKeyValid() {

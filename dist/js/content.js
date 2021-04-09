@@ -1600,15 +1600,17 @@ function initiateHGRendering() {
   function approveAllUsers(btn) {
     isApiKeyValid().then(function (response) {
       if (response) {
-        btn.prop('disabled', true);
-        var requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
-            requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
-        var data = [];
-        requestWrapper.children().each(function (e) {
-          var contact = scrapData($(this));
-          data.push(contact);
-        });
-        saveDataToChromeStorage(data);
+        if (hasGroups()) {
+          btn.prop('disabled', true);
+          var requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+              requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
+          var data = [];
+          requestWrapper.children().each(function (e) {
+            var contact = scrapData($(this));
+            data.push(contact);
+          });
+          saveDataToChromeStorage(data);
+        } else noGroupError();
       } else apiKeyError();
     })["catch"](function (error) {
       notify("error", {
@@ -1653,8 +1655,8 @@ function initiateHGRendering() {
       var text = $(this).text();
 
       if (text.includes('Lives in ')) {
-        var foo = text.replace('Lives in ', '');
-        address = foo.split(',');
+        var address1 = text.replace('Lives in ', '');
+        address = address1.split(',');
       }
     });
     var city = !!address[0] ? address[0].trim() : null,
@@ -1664,28 +1666,20 @@ function initiateHGRendering() {
         question: $(this).find("span").first().text(),
         answer: $(this).find("div.aahdfvyu span").text()
       });
-    }); // return {
-    //     name: applicantName,
-    //     username: username,
-    //     email: validationEmail,
-    //     firstName: firstName,
-    //     lastName: lastName,
-    //     group: {
-    //         name: FBGroupName,
-    //         answers: applicantAnswers
-    //     }
-    // }
-
+    });
     return {
-      applicantName: applicantName,
+      name: applicantName,
       username: username,
       firstName: firstName,
       lastName: lastName,
-      FBGroupName: FBGroupName,
-      applicantAnswers: applicantAnswers,
-      FBGroupID: FBGroupID,
       city: city,
-      state: state
+      state: state,
+      group: {
+        _id: FBGroupID,
+        name: FBGroupName,
+        answers: applicantAnswers
+      },
+      applicantAnswers: applicantAnswers
     };
   } // Helpers
 
@@ -1700,7 +1694,7 @@ function initiateHGRendering() {
   function noGroupError() {
     notify("error", {
       title: "Error",
-      message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.No_GROUPS_FOUND
+      message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.NO_GROUPS_FOUND
     });
   }
 
@@ -1780,15 +1774,12 @@ function initiateHGRendering() {
           URL: group.URL
         };
       });
-      console.log(groups);
-      console.log(groups.length);
 
       if (groups.length > 0) {
         var options = '';
         groups.forEach(function (group) {
           return options += "<option value=\"".concat(group._id, "\">").concat(group.name, "</option>");
         });
-        console.log(options);
         $('#HG_GroupSelector').html(options);
       }
     } else {

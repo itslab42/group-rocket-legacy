@@ -20466,7 +20466,8 @@ window.onload = function () {
 
     user = !!user ? user.toJSON() : null;
     userData = user;
-  }); // setInterval(checkPendingContacts, 2000);
+  });
+  setInterval(checkPendingContacts, 2000);
 };
 
 CR.onMessage.addListener(function (request, sender, sendResponse) {
@@ -20532,54 +20533,59 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
 
       break;
   }
-}); // function checkPendingContacts() {
-//     if(isXHRInProgress) return;
-//
-//     if(!!apiKey) {
-//         CS.local.get(["HelloWarePendingContacts"], data => {
-//             if(!!data.HelloWarePendingContacts) {
-//                 isXHRInProgress = true
-//                 let promises = [];
-//                 data.HelloWarePendingContacts.forEach(each => {
-//                     let formData = {
-//                         name: each.applicantName,
-//                         firstName: each.firstName,
-//                         lastName: each.lastName,
-//                         customField: {}
-//                     }
-//                     let groupSettings = settings[each.FBGroupID].settings
-//                     formData.customField[CFGNID] = each.FBGroupName;
-//                     groupSettings.questions.forEach((question, index) => {
-//                         if(!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer: null
-//                         else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null
-//                     })
-//                     formData = JSON.stringify(formData)
-//                     promises.push(
-//                         axios({
-//                             method: 'post',
-//                             url: 'https://rest.gohighlevel.com/v1/contacts/',
-//                             headers: {
-//                                 'Content-Type': 'application/json',
-//                                 'Authorization': `Bearer ${apiKey}`
-//                             },
-//                             data: formData
-//                         })
-//                     )
-//                 })
-//                 Promise.all(promises).then(response => {
-//                     CS.local.set({HelloWarePendingContacts: null})
-//                     // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
-//                     //     if(!!finalContacts.HelloWarePendingContacts) {
-//                     //         let responseEmail = response.map(each => each.data.contact.email)
-//                     //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.validationEmail))
-//                     //         CS.local.set({HelloWarePendingContacts: residualContacts})
-//                     //     }
-//                     // })
-//                 }).then(() => isXHRInProgress = false);
-//             }
-//         })
-//     }
-// }
+});
+
+function checkPendingContacts() {
+  if (isXHRInProgress) return;
+
+  if (!!database.apiKey) {
+    CS.local.get(["HelloWarePendingContacts"], function (data) {
+      if (!!data.HelloWarePendingContacts) {
+        isXHRInProgress = true;
+        var promises = [];
+        data.HelloWarePendingContacts.forEach(function (each) {
+          var formData = {
+            name: each.name,
+            firstName: each.firstName,
+            lastName: each.lastName,
+            city: each.city ? each.city : null,
+            state: each.state ? each.state : null,
+            source: 'HelloWare Group Rocket',
+            customField: {}
+          };
+          var group = database.groups[each.group._id];
+          formData.customField[group.FBGroupCFID] = each.group.name;
+          group.settings.questions.forEach(function (question, index) {
+            if (!question._id) formData[question.name] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null;else formData.customField[question._id] = !!each.applicantAnswers[index] ? each.applicantAnswers[index].answer : null;
+          });
+          formData = JSON.stringify(formData);
+          promises.push(axios__WEBPACK_IMPORTED_MODULE_0___default()({
+            method: 'post',
+            url: 'https://rest.gohighlevel.com/v1/contacts/',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': "Bearer ".concat(database.apiKey)
+            },
+            data: formData
+          }));
+        });
+        Promise.all(promises).then(function (response) {
+          CS.local.set({
+            HelloWarePendingContacts: null
+          }); // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
+          //     if(!!finalContacts.HelloWarePendingContacts) {
+          //         let responseEmail = response.map(each => each.data.contact.email)
+          //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.email))
+          //         CS.local.set({HelloWarePendingContacts: residualContacts})
+          //     }
+          // })
+        }).then(function () {
+          return isXHRInProgress = false;
+        });
+      }
+    });
+  }
+}
 
 function checkEmailValidity() {
   var currentUser = _services_firebase__WEBPACK_IMPORTED_MODULE_1__.default.auth().currentUser;
@@ -20595,6 +20601,7 @@ function keepDatabaseUpdated() {
   if (!!databaseRef) {
     databaseRef.on('value', function (snapshot) {
       database = snapshot.val();
+      console.log(database);
     });
   }
 }
