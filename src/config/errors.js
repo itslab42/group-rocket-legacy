@@ -21,7 +21,7 @@ module.exports = {
     INVALID_URL         : 'Invalid Group URL. Please try again.',
     NO_API_KEY_FOUND    : "No Api Key found. Please update your Api Key!",
     NO_GROUPS_FOUND     : "No Groups Found. Add a group in dashboard!",
-    RESTRICTED_FIELD_NAME: 'Restricted or Invalid Custom Field Name. Please type a different name.',
+    RESTRICTED_FIELD_NAME: 'Restricted Custom Field Name. Please type a different name.',
     UNKNOWN_ERROR       : "Something Went Wrong. Please try again!",
     USER_DISABLED       : "Oops! Your account has been disabled by the administrator. Please contact support",
     USER_NOT_FOUND      : "User not found.",

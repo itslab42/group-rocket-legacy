@@ -13,7 +13,7 @@
                                 <label class="label">
                                     <span>Name</span>
                                     <div class="control">
-                                        <input class="input" v-model="modalData.name">
+                                        <input class="input" type="text" v-model="modalData.name">
                                     </div>
                                 </label>
                             </div>
@@ -23,7 +23,7 @@
                                 <label class="label">
                                     <span>Link</span>
                                     <div class="control">
-                                        <input class="input" v-model="modalData.URL">
+                                        <input class="input" type="url" v-model="modalData.URL">
                                     </div>
                                 </label>
                             </div>
@@ -59,7 +59,7 @@
                             <label class="label">
                                 <span>Link</span>
                                 <div class="control">
-                                    <input class="input" type="url" name="URL" :value="modalOptions.data.URL" @input="updateModalData">
+                                    <input class="input" type="url" name="URL" :value="modalOptions.data.URL" @input="updateModalData" disabled>
                                 </div>
                             </label>
                         </div>
@@ -77,7 +77,7 @@
             <div class="columns">
                 <div class="column is-two-thirds">Are you sure you wanna delete that?</div>
                 <div class="column has-text-right">
-                    <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="validateForm">Yeah</button>
+                    <button :class="['button', 'is-link', 'is-small', {'is-loading': isLoading}]" @click="modalAction">Yeah</button>
                     <button class="button is-white is-small" @click="closeModal">Cancel</button>
                 </div>
             </div>
@@ -104,6 +104,9 @@ export default {
         modalOptions: function () {
             return this.$store.state.modal.options
         },
+        isEdited: function() {
+            return Object.values(this.modalData).some(each => !!each)
+        },
         ...mapGetters(['apiKey', 'isLoading']),
         ...mapState(['databaseRef'])
     },
@@ -112,7 +115,6 @@ export default {
             closeModal: 'modal/closeModal',
             getDataFromHighLevel: 'getDataFromHighLevel',
             fetchHighLevelAPI: 'fetchHighLevelAPI',
-            groupExists: 'checkIfGroupExists'
         }),
         updateModalData(event) {
             this.modalData[event.target.name] = event.target.value
@@ -171,36 +173,40 @@ export default {
                     break;
 
                 case 'edit':
-                        if(this.modalOptions.target === "Field") {
-                        console.log(this.modalData)
-                        // this.$store.commit('setState', 'loading')
-                        // let formData = JSON.stringify({name: `${this.modalOptions.data.name}`, dataType: "TEXT"});
-                        //
-                        // this.fetchHighLevelAPI('put', `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.data.id}`, {
-                        //     'Content-Type': 'application/json',
-                        //     'Authorization': `Bearer ${this.user.apiKey}`
-                        // }, formData).then(() => {
-                        //     this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
-                        //         Authorization: `Bearer ${this.user.apiKey}`
-                        //     }).then(response => {
-                        //         this.user.fields = (response && !this.isEmpty(response)) ? response.customFields : [];
-                        //     }).then(() => this.modal.isLoading = this.modal.isActive = false)
-                        // })
-                    }
-                    else if(data.target === "Group") {
+                    if(this.modalOptions.target === "Field") {
                         this.$store.commit('setState', 'loading')
-                        this.databaseRef.child('groups').child(`${data.options.id}`)
-                            .update({
-                                name: data.options.name,
-                                URL: data.options.URL
+                        let formData = JSON.stringify({name: `${this.modalData.name}`, dataType: "TEXT"});
+                        this.fetchHighLevelAPI({
+                            type: 'put',
+                            url: `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.data.id}`,
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${this.apiKey}`
+                            },
+                            data: formData
+                        }).then(async () => {
+                            await this.getDataFromHighLevel()
+                            this.closeModal()
+                        }).catch(error => {
+                            this.$store.commit('setNotification', {
+                                type: 'error',
+                                options: {message: `${error.message} (${error.response})`}
                             })
-                            .then(() => this.updateGroups())
+                        }).finally(() => this.$store.commit('setState', ''))
+                    }
+                    else if(this.modalOptions.target === "Group") {
+                        this.$store.commit('setState', 'loading')
+                        this.databaseRef.child('groups').child(`${this.modalOptions.data.id}`)
+                            .update({
+                                name: this.modalData.name
+                            })
+                            .then(() => this.closeModal())
                             .catch(() => {
                                 this.$root.$emit("notify", "error", {
                                     title: "Error",
                                     message: config.errors.UNKNOWN_ERROR
                                 })
-                            }).finally(() => this.modal.isLoading = this.modal.isActive = false)
+                            }).finally(() => this.$store.commit('setState', ''))
                     }
                     break;
 
@@ -234,31 +240,32 @@ export default {
             }
         },
         validateForm() {
-            if((this.modalOptions.action === "insert" || this.modalOptions.action === "edit")) {
-                let message = ""
-                switch(this.modalOptions.target) {
-                    case "Group":
-                        const regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
-                        const URL = regex.exec(this.modalData.URL)
-
-                        if(!this.modalData.name) message = 'Invalid Group Name'
-                        else if(!!URL) this.modalData.URL = URL[0];
-                        else if(this.groupExists(this.modalData)) message = config.errors.GROUP_EXISTS
+            let action = this.modalOptions.action
+            let message = ""
+            if(!this.isEdited) message = "Fields can't be empty"
+            switch(this.modalOptions.target) {
+                case "Group":
+                    const regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
+                    const URL = regex.exec(this.modalData.URL)
+                    if(!this.isEdited) message = action === 'insert' ? 'Invalid Group name.' : 'Please edit before submit'
+                    if(!message && action === 'insert') {
+                        if(!!URL) this.modalData.URL = URL[0];
                         else message = config.errors.INVALID_URL;
-                        break;
+                    }
+                    break;
 
-                    case "Field":
-                        if(isFieldNameInvalid(this.modalData.name)) message = config.errors.RESTRICTED_FIELD_NAME
-                        break;
-                }
-                if(message !== "") {
-                    this.$store.commit('setNotification', {
-                        type: 'error',
-                        options: {
-                            message: message
-                        }
-                    })
-                } else this.modalAction()
+                case "Field":
+                    if(!this.isEdited) message = action === 'insert' ? "Field name can't be empty." : 'Please edit before submit'
+                    else if(isFieldNameInvalid(this.modalData.name)) message = config.errors.RESTRICTED_FIELD_NAME
+                    break;
+            }
+            if(message !== "") {
+                this.$store.commit('setNotification', {
+                    type: 'error',
+                    options: {
+                        message: message
+                    }
+                })
             } else this.modalAction()
         }
     },

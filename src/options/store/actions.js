@@ -4,12 +4,6 @@ import config from "@config";
 import firebase from '@services/firebase'
 
 const actions = {
-    checkIfGroupExists({state}, payload) {
-        let groups = state.database.groups ? Object.values(state.database.groups) : null
-        if(!!groups) {
-            return groups.some(each => each.URL === payload.URL)
-        }
-    },
     fetchHighLevelAPI({}, payload){
         return new Promise((resolve, reject) => {
             axios({

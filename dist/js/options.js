@@ -20029,13 +20029,17 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   computed: _objectSpread(_objectSpread({
     modalOptions: function modalOptions() {
       return this.$store.state.modal.options;
+    },
+    isEdited: function isEdited() {
+      return Object.values(this.modalData).some(function (each) {
+        return !!each;
+      });
     }
   }, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(['apiKey', 'isLoading'])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapState)(['databaseRef'])),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapActions)({
     closeModal: 'modal/closeModal',
     getDataFromHighLevel: 'getDataFromHighLevel',
-    fetchHighLevelAPI: 'fetchHighLevelAPI',
-    groupExists: 'checkIfGroupExists'
+    fetchHighLevelAPI: 'fetchHighLevelAPI'
   })), {}, {
     updateModalData: function updateModalData(event) {
       this.modalData[event.target.name] = event.target.value;
@@ -20124,47 +20128,21 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
         case 'edit':
           if (this.modalOptions.target === "Field") {
-            console.log(this.modalData); // this.$store.commit('setState', 'loading')
-            // let formData = JSON.stringify({name: `${this.modalOptions.data.name}`, dataType: "TEXT"});
-            //
-            // this.fetchHighLevelAPI('put', `https://rest.gohighlevel.com/v1/custom-fields/${this.modalOptions.data.id}`, {
-            //     'Content-Type': 'application/json',
-            //     'Authorization': `Bearer ${this.user.apiKey}`
-            // }, formData).then(() => {
-            //     this.fetchHighLevelAPI('get', 'https://rest.gohighlevel.com/v1/custom-fields/', {
-            //         Authorization: `Bearer ${this.user.apiKey}`
-            //     }).then(response => {
-            //         this.user.fields = (response && !this.isEmpty(response)) ? response.customFields : [];
-            //     }).then(() => this.modal.isLoading = this.modal.isActive = false)
-            // })
-          } else if (data.target === "Group") {
             this.$store.commit('setState', 'loading');
-            this.databaseRef.child('groups').child("".concat(data.options.id)).update({
-              name: data.options.name,
-              URL: data.options.URL
-            }).then(function () {
-              return _this.updateGroups();
-            })["catch"](function () {
-              _this.$root.$emit("notify", "error", {
-                title: "Error",
-                message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
-              });
-            })["finally"](function () {
-              return _this.modal.isLoading = _this.modal.isActive = false;
+
+            var _formData = JSON.stringify({
+              name: "".concat(this.modalData.name),
+              dataType: "TEXT"
             });
-          }
 
-          break;
-
-        case 'delete':
-          if (this.modalOptions.target === "Field") {
-            this.$store.commit('setState', 'loading');
             this.fetchHighLevelAPI({
-              type: 'delete',
-              url: "https://rest.gohighlevel.com/v1/custom-fields/".concat(this.modalOptions.data),
+              type: 'put',
+              url: "https://rest.gohighlevel.com/v1/custom-fields/".concat(this.modalOptions.data.id),
               headers: {
+                'Content-Type': 'application/json',
                 'Authorization': "Bearer ".concat(this.apiKey)
-              }
+              },
+              data: _formData
             }).then( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee2() {
               return regeneratorRuntime.wrap(function _callee2$(_context2) {
                 while (1) {
@@ -20194,6 +20172,60 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             });
           } else if (this.modalOptions.target === "Group") {
             this.$store.commit('setState', 'loading');
+            this.databaseRef.child('groups').child("".concat(this.modalOptions.data.id)).update({
+              name: this.modalData.name
+            }).then(function () {
+              return _this.closeModal();
+            })["catch"](function () {
+              _this.$root.$emit("notify", "error", {
+                title: "Error",
+                message: _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.UNKNOWN_ERROR
+              });
+            })["finally"](function () {
+              return _this.$store.commit('setState', '');
+            });
+          }
+
+          break;
+
+        case 'delete':
+          if (this.modalOptions.target === "Field") {
+            this.$store.commit('setState', 'loading');
+            this.fetchHighLevelAPI({
+              type: 'delete',
+              url: "https://rest.gohighlevel.com/v1/custom-fields/".concat(this.modalOptions.data),
+              headers: {
+                'Authorization': "Bearer ".concat(this.apiKey)
+              }
+            }).then( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee3() {
+              return regeneratorRuntime.wrap(function _callee3$(_context3) {
+                while (1) {
+                  switch (_context3.prev = _context3.next) {
+                    case 0:
+                      _context3.next = 2;
+                      return _this.getDataFromHighLevel();
+
+                    case 2:
+                      _this.closeModal();
+
+                    case 3:
+                    case "end":
+                      return _context3.stop();
+                  }
+                }
+              }, _callee3);
+            })))["catch"](function (error) {
+              _this.$store.commit('setNotification', {
+                type: 'error',
+                options: {
+                  message: "".concat(error.message, " (").concat(error.response, ")")
+                }
+              });
+            })["finally"](function () {
+              return _this.$store.commit('setState', '');
+            });
+          } else if (this.modalOptions.target === "Group") {
+            this.$store.commit('setState', 'loading');
             this.databaseRef.child('groups').child("".concat(this.modalOptions.data)).remove().then(function () {
               _this.closeModal();
 
@@ -20205,29 +20237,34 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     validateForm: function validateForm() {
-      if (this.modalOptions.action === "insert" || this.modalOptions.action === "edit") {
-        var message = "";
+      var action = this.modalOptions.action;
+      var message = "";
+      if (!this.isEdited) message = "Fields can't be empty";
 
-        switch (this.modalOptions.target) {
-          case "Group":
-            var regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
-            var URL = regex.exec(this.modalData.URL);
-            if (!this.modalData.name) message = 'Invalid Group Name';else if (!!URL) this.modalData.URL = URL[0];else if (this.groupExists(this.modalData)) message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.GROUP_EXISTS;else message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.INVALID_URL;
-            break;
+      switch (this.modalOptions.target) {
+        case "Group":
+          var regex = /^(?:https?:\/\/)?(?:www\.)?facebook\.com\/groups\/([\w\-]+)/g;
+          var URL = regex.exec(this.modalData.URL);
+          if (!this.isEdited) message = action === 'insert' ? 'Invalid Group name.' : 'Please edit before submit';
 
-          case "Field":
-            if ((0,_utils__WEBPACK_IMPORTED_MODULE_2__.isFieldNameInvalid)(this.modalData.name)) message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.RESTRICTED_FIELD_NAME;
-            break;
-        }
+          if (!message && action === 'insert') {
+            if (!!URL) this.modalData.URL = URL[0];else message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.INVALID_URL;
+          }
 
-        if (message !== "") {
-          this.$store.commit('setNotification', {
-            type: 'error',
-            options: {
-              message: message
-            }
-          });
-        } else this.modalAction();
+          break;
+
+        case "Field":
+          if (!this.isEdited) message = action === 'insert' ? "Field name can't be empty." : 'Please edit before submit';else if ((0,_utils__WEBPACK_IMPORTED_MODULE_2__.isFieldNameInvalid)(this.modalData.name)) message = _config__WEBPACK_IMPORTED_MODULE_1__.default.errors.RESTRICTED_FIELD_NAME;
+          break;
+      }
+
+      if (message !== "") {
+        this.$store.commit('setNotification', {
+          type: 'error',
+          options: {
+            message: message
+          }
+        });
       } else this.modalAction();
     }
   }),
@@ -20624,7 +20661,7 @@ module.exports = {
   INVALID_URL: 'Invalid Group URL. Please try again.',
   NO_API_KEY_FOUND: "No Api Key found. Please update your Api Key!",
   NO_GROUPS_FOUND: "No Groups Found. Add a group in dashboard!",
-  RESTRICTED_FIELD_NAME: 'Restricted or Invalid Custom Field Name. Please type a different name.',
+  RESTRICTED_FIELD_NAME: 'Restricted Custom Field Name. Please type a different name.',
   UNKNOWN_ERROR: "Something Went Wrong. Please try again!",
   USER_DISABLED: "Oops! Your account has been disabled by the administrator. Please contact support",
   USER_NOT_FOUND: "User not found.",
@@ -20768,18 +20805,8 @@ function _objectDestructuringEmpty(obj) { if (obj == null) throw new TypeError("
 
 
 var actions = {
-  checkIfGroupExists: function checkIfGroupExists(_ref, payload) {
-    var state = _ref.state;
-    var groups = state.database.groups ? Object.values(state.database.groups) : null;
-
-    if (!!groups) {
-      return groups.some(function (each) {
-        return each.URL === payload.URL;
-      });
-    }
-  },
-  fetchHighLevelAPI: function fetchHighLevelAPI(_ref2, payload) {
-    _objectDestructuringEmpty(_ref2);
+  fetchHighLevelAPI: function fetchHighLevelAPI(_ref, payload) {
+    _objectDestructuringEmpty(_ref);
 
     return new Promise(function (resolve, reject) {
       axios__WEBPACK_IMPORTED_MODULE_0___default()({
@@ -20822,10 +20849,10 @@ var actions = {
       });
     });
   },
-  keepStoreSynced: function keepStoreSynced(_ref3) {
-    var commit = _ref3.commit,
-        dispatch = _ref3.dispatch,
-        state = _ref3.state;
+  keepStoreSynced: function keepStoreSynced(_ref2) {
+    var commit = _ref2.commit,
+        dispatch = _ref2.dispatch,
+        state = _ref2.state;
     commit('setState', 'loading');
     commit('setMessage', 'Logging you in...');
     _services_firebase__WEBPACK_IMPORTED_MODULE_3__.default.auth().onAuthStateChanged(function (user) {
@@ -20847,14 +20874,14 @@ var actions = {
       }
     });
   },
-  getDataFromHighLevel: function getDataFromHighLevel(_ref4) {
+  getDataFromHighLevel: function getDataFromHighLevel(_ref3) {
     return _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee() {
       var state, dispatch, commit;
       return regeneratorRuntime.wrap(function _callee$(_context) {
         while (1) {
           switch (_context.prev = _context.next) {
             case 0:
-              state = _ref4.state, dispatch = _ref4.dispatch, commit = _ref4.commit;
+              state = _ref3.state, dispatch = _ref3.dispatch, commit = _ref3.commit;
               commit('setMessage', 'Fetching Data from HelloWare...');
               _context.next = 4;
               return dispatch('fetchHighLevelAPI', {
@@ -20883,8 +20910,8 @@ var actions = {
       }, _callee);
     }))();
   },
-  notify: function notify(_ref5, payload) {
-    var commit = _ref5.commit;
+  notify: function notify(_ref4, payload) {
+    var commit = _ref4.commit;
     if (!["info", "success", "warning", "error", "show"].includes(payload.type)) return;
     Object.keys(_config__WEBPACK_IMPORTED_MODULE_2__.default.defaultNotyOptions).forEach(function (each) {
       if (!payload.options[each]) payload.options[each] = _config__WEBPACK_IMPORTED_MODULE_2__.default.defaultNotyOptions[each];
@@ -21278,7 +21305,7 @@ var isEmailValid = function isEmailValid(email) {
 };
 
 var isFieldNameInvalid = function isFieldNameInvalid(field) {
-  return ["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender", null, ""].includes(field);
+  return ["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender"].includes(field);
 };
 
 var isPasswordValid = function isPasswordValid(password) {
@@ -23856,6 +23883,7 @@ var render = function() {
                               }
                             ],
                             staticClass: "input",
+                            attrs: { type: "text" },
                             domProps: { value: _vm.modalData.name },
                             on: {
                               input: function($event) {
@@ -23892,6 +23920,7 @@ var render = function() {
                                   }
                                 ],
                                 staticClass: "input",
+                                attrs: { type: "url" },
                                 domProps: { value: _vm.modalData.URL },
                                 on: {
                                   input: function($event) {
@@ -23981,7 +24010,7 @@ var render = function() {
                         _c("div", { staticClass: "control" }, [
                           _c("input", {
                             staticClass: "input",
-                            attrs: { type: "url", name: "URL" },
+                            attrs: { type: "url", name: "URL", disabled: "" },
                             domProps: { value: _vm.modalOptions.data.URL },
                             on: { input: _vm.updateModalData }
                           })
@@ -24039,7 +24068,7 @@ var render = function() {
                     "is-small",
                     { "is-loading": _vm.isLoading }
                   ],
-                  on: { click: _vm.validateForm }
+                  on: { click: _vm.modalAction }
                 },
                 [_vm._v("Yeah")]
               ),

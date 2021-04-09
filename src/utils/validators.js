@@ -3,7 +3,7 @@ const isEmailValid = function (email) {
     return regex.test(email);
 }
 const isFieldNameInvalid = function (field) {
-    return (["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender", null, ""].includes(field))
+    return (["firstName", "lastName", "name", "email", "phone", "address1", "city", "state", "postalCode", "website", "tags", "source", "customField", "gender"].includes(field))
 }
 const isPasswordValid = function(password) {
     return (/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/g).test(password)
