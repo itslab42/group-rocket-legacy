@@ -18550,7 +18550,7 @@ var config = {
     databaseURL: "https://helloware-group-rocket-default-rtdb.firebaseio.com",
     storageBucket: "helloware-group-rocket.appspot.com"
   },
-  isDebugMode: true,
+  isDebugMode: false,
   routes: {
     install: "GRPInstaller",
     privacyPolicy: "privacy",

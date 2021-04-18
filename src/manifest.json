@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "HelloWare Group Rocket \uD83D\uDE80",
   "short_name": "Helloware Rocket",
-  "version": "0.7.6",
+  "version": "0.7.9",
   "description": "HelloWare Group Rocket allows you to get new Facebook group member information",
   "icons": {
     "16": "icons/icon16.png",
@@ -41,7 +41,7 @@
   }],
   "content_security_policy": "script-src 'self' https://www.gstatic.com/ https://*.firebaseio.com https://www.googleapis.com; object-src 'self'",
   "options_page": "options.html",
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage"],
   "update_url": "https://clients2.google.com/service/update2/crx",
   "web_accessible_resources": ["icons/*png"]
 }

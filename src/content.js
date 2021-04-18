@@ -129,10 +129,11 @@ function initiateHGRendering() {
                 if(response) {
                     if(hasGroups()) {
                         btn.prop('disabled', true);
-                        const requestsContainer = $(".ecyo15nh.d2edcug0.hcukyx3x.sjgh65i0.cxmmr5t8.tr9rh885"),
+                        const requestsContainer = $("div.k4urcfbm.dp1hu0rb.d2edcug0.cbu4d94t.j83agx80.bp9cbjyn"),
                             requestWrapper = requestsContainer.find(".l9j0dhe7.stjgntxs.ni8dbmo4.ap1mbyyd.dhix69tm.wkznzc2l.ibutc8p7.l82x9zwi.uo3d90p7.cwj9ozl2");
 
                         let data = []
+                        console.log(requestWrapper.children())
                         requestWrapper.children().each(function(e) {
                             let contact = scrapData($(this))
                             data.push(contact);
