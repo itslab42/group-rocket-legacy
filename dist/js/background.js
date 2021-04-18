@@ -20538,7 +20538,7 @@ CR.onMessage.addListener(function (request, sender, sendResponse) {
 function checkPendingContacts() {
   if (isXHRInProgress) return;
 
-  if (!!database.apiKey) {
+  if (!!database && !!database.apiKey) {
     CS.local.get(["HelloWarePendingContacts"], function (data) {
       if (!!data.HelloWarePendingContacts) {
         isXHRInProgress = true;
@@ -20569,18 +20569,19 @@ function checkPendingContacts() {
             data: formData
           }));
         });
-        Promise.all(promises).then(function (response) {
-          CS.local.set({
-            HelloWarePendingContacts: null
-          }); // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
+        Promise.all(promises).then(function (response) {// CS.local.set({HelloWarePendingContacts: null})
+          // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
           //     if(!!finalContacts.HelloWarePendingContacts) {
           //         let responseEmail = response.map(each => each.data.contact.email)
           //         let residualContacts = finalContacts.HelloWarePendingContacts.filter(each => !responseEmail.includes(each.email))
           //         CS.local.set({HelloWarePendingContacts: residualContacts})
           //     }
           // })
-        }).then(function () {
-          return isXHRInProgress = false;
+        })["finally"](function () {
+          CS.local.set({
+            HelloWarePendingContacts: null
+          });
+          isXHRInProgress = false;
         });
       }
     });

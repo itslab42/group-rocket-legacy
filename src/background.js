@@ -65,7 +65,7 @@ CR.onMessage.addListener((request, sender, sendResponse) => {
 function checkPendingContacts() {
     if(isXHRInProgress) return;
 
-    if(!!database.apiKey) {
+    if(!!database && !!database.apiKey) {
         CS.local.get(["HelloWarePendingContacts"], data => {
             if(!!data.HelloWarePendingContacts) {
                 isXHRInProgress = true
@@ -100,7 +100,7 @@ function checkPendingContacts() {
                     )
                 })
                 Promise.all(promises).then(response => {
-                    CS.local.set({HelloWarePendingContacts: null})
+                    // CS.local.set({HelloWarePendingContacts: null})
                     // CS.local.get(["HelloWarePendingContacts"], finalContacts => {
                     //     if(!!finalContacts.HelloWarePendingContacts) {
                     //         let responseEmail = response.map(each => each.data.contact.email)
@@ -108,7 +108,10 @@ function checkPendingContacts() {
                     //         CS.local.set({HelloWarePendingContacts: residualContacts})
                     //     }
                     // })
-                }).then(() => isXHRInProgress = false);
+                }).finally(() => {
+                    CS.local.set({HelloWarePendingContacts: null})
+                    isXHRInProgress = false
+                });
             }
         })
     }
