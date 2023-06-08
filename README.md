@@ -1,8 +1,6 @@
 # Helloware Group Rocket
 > HelloWare Group Rocket allows you to get new Facebook group member information.
 
-![Image Here]()
-
 ## Tech Used
 ```
 * Webpack           : * Firebase
