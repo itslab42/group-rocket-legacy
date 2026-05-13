@@ -16,7 +16,7 @@
     "@babel/polyfill": "^7.12.1",
     "axios": "^0.21.1",
     "bulma-fluent": "^0.4.3",
-    "firebase": "^8.2.10",
+    "firebase": "^12.13.0",
     "izitoast": "^1.4.0",
     "vue": "^2.6.12",
     "vue-router": "^3.5.1",
